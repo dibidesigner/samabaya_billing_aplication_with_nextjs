@@ -5,6 +5,7 @@ import Products from './pages/Products';
 import Setting from './pages/Setting';
 import Orders from './pages/Orders';
 import Users from './pages/Users';
+import AddProduct from './pages/product/AddProduct';
 
 
 
@@ -17,6 +18,7 @@ export default function App() {
         <Route path="setting" element={<Setting />} />
         <Route path="orders" element={<Orders />} />
         <Route path="user" element={<Users />} />
+        <Route path="addproduct" element={<AddProduct />} />
       </Route>
     </Routes>
   );

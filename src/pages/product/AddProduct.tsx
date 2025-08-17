@@ -1,110 +1,279 @@
-import React, { useState } from 'react';
-import axios from 'axios';
+import React, { useEffect, useState } from "react";
+import axiosInstance from "../../redux/api/apiUrl";
+import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { categorydata } from "../../redux/product/productCategorySlice";
+import { weightunit } from "../../redux/product/weightunitSlice";
 
 const AddProduct = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
-  
+  // Form state
+  const [productname, setProductname] = useState("");
+  const [benefit, setBenefit] = useState("");
+  const [price, setPrice] = useState(0);
+  const [quantity, setQuantity] = useState(0);
+  const [description, setDescription] = useState("");
+  const [stock, setStock] = useState(0);
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [available, setAvailable] = useState(false);
+  const [weightUnit, setWeightUnit] = useState("");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+ 
+  // Images
+  const [images, setImages] = useState(["", "", "", "", ""]);
+
+  // Redux data
+  const loggedUser = useSelector((state) => state?.authSlice?.user?._id || state?.authSlice?.user?.id);
+  const category = useSelector((state) => state.productcategory);
+  const { weightunitdata } = useSelector((state) => state.weightunit);
+
+  // Fetch categories & weight units
+  useEffect(() => {
+    dispatch(categorydata());
+    dispatch(weightunit());
+  }, [dispatch]);
+
+
+
+  // Image handler
+  const handleImageChange = (e, index) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const updatedImages = [...images];
+      updatedImages[index] = reader.result;
+      setImages(updatedImages);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Validation
+  const validateForm = () => {
+    if (!productname.trim() || price <= 0 || stock <= 0 || !selectedCategory || !weightUnit || quantity <= 0 ) {
+      setError("All required fields must be filled correctly.");
+      return false;
+    }
+    setError("");
+    return true;
+  };
+
+  // Submit
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    setIsSubmitting(true);
+
+    const payload = {
+      user: loggedUser,
+      productname,
+      benefit,
+      price,
+      quantity,
+      stock,
+      category: selectedCategory,
+      availability: available,
+      weightunit: weightUnit,
+      imageBase641: images[0],
+      imageBase642: images[1],
+      imageBase643: images[2],
+      imageBase644: images[3],
+      imageBase645: images[4],
+      description,
+    };
+
+    try {
+      await axiosInstance.post("/admin/product/addProducts", payload, {
+        headers: { "Content-Type": "application/json" },
+      });
+      alert("Product added successfully!");
+      navigate("/dashboard/products");
+    } catch (err) {
+      console.error(err);
+      alert("Something went wrong while adding the product.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
-    <div className="w-full mx-auto p-6 bg-white rounded-lg shadow-md dark:bg-gray-800">
-      <h2 className="text-2xl font-bold mb-6 text-gray-800 dark:text-white">Add New Product</h2>
-      
-      <form  className="space-y-4">
-         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-         
-           
+    <div className="max-w-4xl mx-auto p-8 bg-white rounded-lg shadow-lg">
+      <h2 className="text-3xl font-bold mb-6 text-center">Add New Product</h2>
 
-       
+      {error && <div className="mb-4 text-red-500 text-sm text-center">{error}</div>}
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Product Name */}
           <div>
-            <label htmlFor="productName" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Product Name*
-            </label>
+            <label className="block mb-2 font-medium">Product Name*</label>
             <input
               type="text"
-              id="productName"
-
-
-              className={`w-full px-3 py-2 border rounded-md  dark:bg-gray-700 dark:text-white`}
+              value={productname}
+              onChange={(e) => setProductname(e.target.value)}
+              className="w-full px-4 py-2 border rounded-md"
               placeholder="Apple MacBook Pro"
+              required
             />
+          </div>
+
+          {/* Category */}
+          <div>
+            <label className="block mb-2 font-medium">Product Category*</label>
+            <select
+              className="w-full px-4 py-2 border rounded-md"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              required
+            >
+              <option value="">Select a category</option>
+              {category?.productCategory?.map((item, index) => (
+                <option key={index} value={item.productCategory || item.prouctCategory}>
+                  {item.productCategory || item.prouctCategory}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Price */}
-          <div className='w-full flex flex-row justify-center items-center gap-5'>
-                <div className='w-full'>
-                    <label htmlFor="price" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Price ($)*
-                    </label>
-                    <input
-                    type="number"
-                    id="price"
-                    name="price"
-                    min="0"
-                    step="0.01"
-                
-            
-                    className={`w-full px-3 py-2 border rounded-md  dark:bg-gray-700 dark:text-white`}
-                    placeholder="2999.99"
-                    />
-                </div>
-
-                {/* Quantity */}
-                <div className='w-full'>
-                    <label htmlFor="quantity" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Quantity
-                    </label>
-                    <input
-                    type="number"
-                    id="quantity"
-                    name="quantity"
-                    min="0"
-                    className={`w-full px-3 py-2 border rounded-md  dark:bg-gray-700 dark:text-white`}
-                    placeholder="10"
-                    />
-
-                </div>
-
-          </div>
-
-
-          
-
-
-          {/* Benefit */}
-          <div className="md:col-span-2">
-            <label htmlFor="benifit" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Key Benefits
-            </label>
-            <textarea
-              id="benifit"
-              name="benifit"
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md dark:bg-gray-700 dark:text-white"
-              placeholder="Fast performance, Long battery life..."
+          <div>
+            <label className="block mb-2 font-medium">Price ($)*</label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={price}
+              onChange={(e) => setPrice(parseFloat(e.target.value))}
+              className="w-full px-4 py-2 border rounded-md"
+              placeholder="2999.99"
+              required
             />
           </div>
 
-          {/* Description */}
-          <div className="md:col-span-2">
-            <label htmlFor="description" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Description
-            </label>
-            <textarea
-              id="description"
-              name="description"
-            
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md dark:bg-gray-700 dark:text-white"
-              placeholder="Detailed product description..."
+          {/* Quantity + Unit */}
+          <div className="flex flex-row gap-5">
+            <div>
+              <label className="block mb-2 font-medium">Quantity*</label>
+              <input
+                type="number"
+                min="0"
+                value={quantity}
+                onChange={(e) => setQuantity(parseInt(e.target.value))}
+                className="w-[150px] py-2 border rounded-sm pl-4"
+                placeholder="0"
+                required
+              />
+            </div>
+            <div>
+              <label className="block mb-2 font-medium">Unit*</label>
+              <select
+                className="w-[150px] py-2 border rounded-sm pl-4"
+                value={weightUnit}
+                onChange={(e) => setWeightUnit(e.target.value)}
+                required
+              >
+                <option value="">Select unit</option>
+                {weightunitdata.map((item, index) => (
+                  <option key={index} value={item.weightunit}>
+                    {item.weightunit}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Stock */}
+          <div>
+            <label className="block mb-2 font-medium">Stock*</label>
+            <input
+              type="number"
+              min="0"
+              value={stock}
+              onChange={(e) => setStock(parseInt(e.target.value))}
+              className="w-full px-4 py-2 border rounded-md"
+              placeholder="10"
+              required
+            />
+          </div>
+
+          {/* Availability */}
+          <div>
+            <label className="block mb-2 font-medium">Available</label>
+            <input
+              type="checkbox"
+              checked={available}
+              onChange={() => setAvailable(!available)}
             />
           </div>
         </div>
 
-        <div className="flex justify-end mt-6">
+        {/* Benefits */}
+        <div>
+          <label className="block mb-2 font-medium">Key Benefits</label>
+          <textarea
+            value={benefit}
+            onChange={(e) => setBenefit(e.target.value)}
+            className="w-full px-4 py-2 border rounded-md"
+            placeholder="Fast performance, Long battery life..."
+          />
+        </div>
+
+        {/* Description */}
+        <div>
+          <label className="block mb-2 font-medium">Description</label>
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="w-full px-4 py-2 border rounded-md"
+            placeholder="Detailed product description..."
+          />
+        </div>
+
+        {/* Images */}
+        <div>
+          <label className="block mb-2 font-medium">Upload Product Images</label>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+            {images.map((img, idx) => (
+              <div
+                key={idx}
+                className="relative flex items-center justify-center w-full aspect-square bg-gray-100 border border-dashed border-gray-400 rounded-lg overflow-hidden group"
+              >
+                {img ? (
+                  <img
+                    src={img}
+                    alt={`preview-${idx}`}
+                    className="object-cover w-full h-full"
+                  />
+                ) : (
+                  <label className="cursor-pointer flex items-center justify-center w-full h-full text-gray-500 group-hover:text-blue-600 text-sm">
+                    <span>Click to upload</span>
+                    <input
+                      type="file"
+                      className="absolute inset-0 opacity-0 cursor-pointer"
+                      onChange={(e) => handleImageChange(e, idx)}
+                    />
+                  </label>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Submit */}
+        <div className="flex flex-row gap-4 justify-end">
           <button
             type="submit"
-           
-            className="px-4 py-2 cursor-pointer bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={isSubmitting}
+            className={`px-6 py-2 rounded-md text-white cursor-pointer ${
+              isSubmitting ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"
+            }`}
           >
-           + Add Now
+            {isSubmitting ? "Adding..." : "+ Add Now"}
           </button>
         </div>
       </form>

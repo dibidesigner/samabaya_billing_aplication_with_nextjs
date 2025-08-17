@@ -1,37 +1,29 @@
-// utils/apiUrl.ts
-const BASE_URL = 'http://localhost:3000/api'
 
-export async function apiRequest(
-  path: string,
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE' = 'GET',
-  data: any = null,
-  token: string | null = null
-) {
-  const headers: Record<string, string> = {
+import axios from 'axios';
+
+
+const baseURL = 'http://localhost:3000/api';
+
+
+const axiosInstance = axios.create({
+  baseURL,
+  headers: {
     'Content-Type': 'application/json',
+  },
+});
+
+
+axiosInstance.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token'); 
+    if (token) {
+      config.headers['Authorization'] = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
   }
+);
 
-  // Automatically attach token (if provided or from localStorage)
-  const authToken = token || (typeof window !== 'undefined' && localStorage.getItem('token'))
-  if (authToken) {
-    headers['Authorization'] = `Bearer ${authToken}`
-  }
-
-  const options: RequestInit = {
-    method,
-    headers,
-  }
-
-  if (data) {
-    options.body = JSON.stringify(data)
-  }
-
-  const res = await fetch(`${BASE_URL}${path}`, options)
-
-  if (!res.ok) {
-    const errorData = await res.json()
-    throw new Error(errorData.error || 'Request failed')
-  }
-
-  return res.json()
-}
+export default axiosInstance;

@@ -1,163 +1,116 @@
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { orderhistory } from "../redux/product/orderhistory";
+import { Link, useNavigate } from "react-router-dom";
+import axiosInstance from "../redux/api/apiUrl";
+
 function Orderslist() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate()
+
+  const [newOrderList, setNewOrderList] = useState([]);
+
+  // Fetch order history on component mount
+  useEffect(() => {
+    dispatch(orderhistory());
+  }, [dispatch]);
+
+  // Update local state when Redux store updates
+  const orderList = useSelector((state) => state?.orderlist);
+
+  useEffect(() => {
+    if (orderList?.orderList?.Orderlist) {
+      setNewOrderList(orderList.orderList.Orderlist);
+    }
+  }, [orderList]);
+
+  const itemDetails=(itemid:any)=>{
+     navigate(`/dashboard/itemdetails/${itemid}`)
+  }
+
+  const orderAccept = async (itemid) => {
+    try {
+      await axiosInstance.post("/order/orderaccept", { itemid });
+      dispatch(orderhistory());
+    } catch (error) {
+      console.error('Failed to accept order:', error);
+    }
+  };
+
+
   return (
     <>
-      <div className="relative w-full overflow-x-auto shadow-md sm:rounded-lg ">
+      <div className="w-full pt-8 pb-2 flex flex-row justify-between items-center font-bold px-3">
+        <div>Order List :</div>
+        <Link
+          to="/dashboard/addorders"
+          className="px-7 py-2 bg-blue-700 rounded-sm text-white cursor-pointer hover:bg-blue-800 transition-colors duration-300"
+        >
+          Place a Order
+        </Link>
+      </div>
+
+      <div className="relative w-full overflow-x-auto">
         <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-          <thead className="text-xs text-white uppercase bg-gray-50 dark:bg-[#42864C]">
+          <thead className="w-full text-xs text-white uppercase bg-gray-50 dark:bg-[#42864C]">
             <tr>
-              <th scope="col" className="p-4">
-                <div className="flex items-center">
-                 
-                  
-                </div>
-              </th>
-              <th className="px-6 py-3">Product name</th>
-              <th className="px-6 py-3">Color</th>
-              <th className="px-6 py-3">Category</th>
-              <th className="px-6 py-3">Accessories</th>
-              <th className="px-6 py-3">Available</th>
+              <th scope="col" className="p-4">#</th>
+              <th className="px-6 py-3">Order Id</th>
+              <th className="px-6 py-3">Customer</th>
+              <th className="px-6 py-3">Ordered on</th>
+              <th className="px-6 py-3">Delivery Address</th>
+              <th className="px-6 py-3">Payment Status</th>
               <th className="px-6 py-3">Price</th>
-              <th className="px-6 py-3">Weight</th>
-              <th className="px-6 py-3 pl-10">Status</th>
+              <th className="px-6 py-3">No of Item</th>
+              <th className="px-6 py-3 pl-10">Delivery Status</th>
+              <th className="px-6 py-3 pl-10">Action</th>
             </tr>
           </thead>
 
-          <tbody>
-            {[
-              {
-                id: 1,
-                name: 'Apple MacBook Pro 17"',
-                color: 'Silver',
-                category: 'Laptop',
-                accessories: 'Yes',
-                available: 'Yes',
-                price: '$2999',
-                weight: '3.0 lb.',
-              },
-              {
-                id: 2,
-                name: 'Microsoft Surface Pro',
-                color: 'White',
-                category: 'Laptop PC',
-                accessories: 'No',
-                available: 'Yes',
-                price: '$1999',
-                weight: '1.0 lb.',
-              },
-              {
-                id: 3,
-                name: 'Magic Mouse 2',
-                color: 'Black',
-                category: 'Accessories',
-                accessories: 'Yes',
-                available: 'No',
-                price: '$99',
-                weight: '0.2 lb.',
-              },
-              {
-                id: 4,
-                name: 'Apple Watch',
-                color: 'Black',
-                category: 'Watches',
-                accessories: 'Yes',
-                available: 'No',
-                price: '$199',
-                weight: '0.12 lb.',
-              },
-              {
-                id: 5,
-                name: 'Apple iMac',
-                color: 'Silver',
-                category: 'PC',
-                accessories: 'Yes',
-                available: 'Yes',
-                price: '$2999',
-                weight: '7.0 lb.',
-              },
-              {
-                id: 6,
-                name: 'Apple AirPods',
-                color: 'White',
-                category: 'Accessories',
-                accessories: 'No',
-                available: 'Yes',
-                price: '$399',
-                weight: '38 g',
-              },
-              {
-                id: 7,
-                name: 'iPad Pro',
-                color: 'Gold',
-                category: 'Tablet',
-                accessories: 'No',
-                available: 'Yes',
-                price: '$699',
-                weight: '1.3 lb.',
-              },
-              {
-                id: 8,
-                name: 'Magic Keyboard',
-                color: 'Black',
-                category: 'Accessories',
-                accessories: 'Yes',
-                available: 'Yes',
-                price: '$99',
-                weight: '453 g',
-              },
-              {
-                id: 9,
-                name: 'Apple TV 4K',
-                color: 'Black',
-                category: 'TV',
-                accessories: 'Yes',
-                available: 'No',
-                price: '$179',
-                weight: '1.78 lb.',
-              },
-              {
-                id: 10,
-                name: 'AirTag',
-                color: 'Silver',
-                category: 'Accessories',
-                accessories: 'Yes',
-                available: 'No',
-                price: '$29',
-                weight: '53 g',
-              },
-            ].map((item) => (
-              <tr
-                key={item.id}
-                className="bg-white border-b  hover:bg-gray-50"
-              >
-                <td className="w-4 p-4">
-                  <div className="flex items-center">
-                   
-                    
-                  </div>
-                </td>
-                <th
-                  scope="row"
-                  className="px-6 py-4 font-medium  whitespace-nowrap text-black"
+          <tbody className="w-full h-[600px] overflow-hidden overflow-y-auto">
+            {newOrderList.length > 0 ? (
+              newOrderList.map((item, index) => (
+                <tr
+                  key={index}
+                  className="bg-white border-b hover:bg-gray-50"
                 >
-                  {item.name}
-                </th>
-                <td className="px-6 py-4">{item.color}</td>
-                <td className="px-6 py-4">{item.category}</td>
-                <td className="px-6 py-4">{item.accessories}</td>
-                <td className="px-6 py-4">{item.available}</td>
-                <td className="px-6 py-4">{item.price}</td>
-                <td className="px-6 py-4">{item.weight}</td>
-                <td className="flex items-center px-6 py-4">
-                 
-                  <a
-                    href="#"
-                    className="font-medium text-red-300  hover:underline ms-3"
+                  <td className="w-4 p-4">{index + 1}</td>
+                 <th
+                    scope="row"
+                    className="px-6 py-4 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300" onClick={()=>itemDetails(item._id)}
                   >
-                    Delivery Pending
-                  </a>
+                    {item.orderId}
+                  </th>
+                  <td className="px-6 py-4">{item.user}</td>
+                  <td className="px-6 py-4">{item.createdAt}</td>
+                  <td className="px-6 py-4 text-black">{item.deliveryAddress}</td>
+                  <td className="px-6 py-4">
+                    {item.paymentStatus}
+                  </td>
+                  <td className="px-6 py-4">{item.totalAmount}</td>
+                  <td className="px-6 py-4 text-center text-black">{item.items.length}</td>
+                  <td className=" px-6 py-4 text-center">
+                    <span>{item.status == "Accepted" ? <div className="text-yellow-400">Accepted</div> : <div className="text-red-500">Pending</div>}</span>
+                  </td>
+                  <td className=" px-6 py-4">
+                    {
+                      item.status !== "Accepted" ?(
+                   
+                    <span className="px-7 py-2 bg-yellow-300 hover:bg-yellow-400 transition-colors duration-300 rounded-sm cursor-pointer text-black" onClick={()=>orderAccept(item._id)}>Accept</span> ): (<div className="w-full text-center">Accepted</div>)
+                     }
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td
+                  colSpan="9"
+                  className="text-center p-4 font-semibold text-gray-600"
+                >
+                  No orders found.
                 </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>

@@ -1,20 +1,22 @@
 // features/dashboard/dashboardSlice.ts
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { apiRequest } from "../api/apiUrl"
+import axiosInstance from '../api/apiUrl'
+
+
 
 export const fetchDashboardData = createAsyncThunk(
   'dashboard/fetchDashboardData',
   async () => {
-    const res = await apiRequest('/admin/product', 'POST')
-    return res.dashboardData
+    const res = await axiosInstance.post('/admin/dashboard')
+    return res.data
   }
 )
 
 interface DashboardState {
   totalOrders: number
   totalUsers: number
-  totalProducts: number
-  graphData: number[]
+  totalProducts: number,
+  orders:String | null,
   loading: boolean
   error: string | null
 }
@@ -23,7 +25,7 @@ const initialState: DashboardState = {
   totalOrders: 0,
   totalUsers: 0,
   totalProducts: 0,
-  graphData: [],
+  orders:null,
   loading: false,
   error: null,
 }
@@ -43,7 +45,7 @@ const dashboardSlice = createSlice({
         state.totalOrders = action.payload.totalOrders
         state.totalUsers = action.payload.totalUsers
         state.totalProducts = action.payload.totalProducts
-        state.graphData = action.payload.graphData
+        state.orders = action.payload.orders
       })
       .addCase(fetchDashboardData.rejected, (state, action) => {
         state.loading = false

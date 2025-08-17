@@ -1,0 +1,101 @@
+import React, { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { loginUser } from '../redux/auth/authSlice'; // Update path if needed
+
+const Login = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const [emailOrMobile, setEmailOrMobile] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!emailOrMobile || !password) {
+      toast.error('Email/Mobile and Password are required');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const payload = {
+        email: emailOrMobile,
+        mobile: emailOrMobile,
+        password,
+      };
+
+      const result = await dispatch(loginUser(payload) as any);
+
+      if (result.meta.requestStatus === 'fulfilled') {
+        const res = result.payload;
+
+        if (res.success) {
+          toast.success('Login successful!');
+          navigate('/dashboard'); // Change route as needed
+        } else {
+          toast.error(res.message || 'Login failed');
+        }
+      } else {
+        toast.error(result.payload?.error || 'Login failed');
+      }
+    } catch (error) {
+      toast.error('Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex justify-center items-center min-h-screen bg-gray-100">
+      <ToastContainer />
+      <form
+        onSubmit={handleLogin}
+        className="bg-white p-6 rounded shadow-md w-96"
+      >
+        <h2 className="text-2xl font-semibold mb-4">Login</h2>
+
+        <div className="mb-4">
+          <label className="block text-sm font-medium text-gray-600 mb-1">
+            Email or Mobile
+          </label>
+          <input
+            type="text"
+            value={emailOrMobile}
+            onChange={(e) => setEmailOrMobile(e.target.value)}
+            className="w-full px-3 py-2 border rounded"
+            placeholder="Enter email or mobile"
+          />
+        </div>
+
+        <div className="mb-4">
+          <label className="block text-sm font-medium text-gray-600 mb-1">
+            Password
+          </label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full px-3 py-2 border rounded"
+            placeholder="Enter password"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 cursor-pointer"
+        >
+          {loading ? 'Logging in...' : 'Login'}
+        </button>
+      </form>
+    </div>
+  );
+};
+
+export default Login;

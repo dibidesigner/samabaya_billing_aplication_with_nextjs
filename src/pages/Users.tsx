@@ -1,58 +1,47 @@
-import React, { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { fetchUserList } from '../redux/auth/userList';
+import { useEffect, useState } from 'react';
+import { MdBlock } from 'react-icons/md';
+import axiosInstance from '../redux/api/apiUrl';
 
-const dummyUsers = [
-  {
-    id: 1,
-    name: 'Neil Sims',
-    email: 'neil.sims@flowbite.com',
-    position: 'React Developer',
-    status: 'Online',
-    image: 'https://randomuser.me/api/portraits/men/32.jpg',
-  },
-  {
-    id: 2,
-    name: 'Bonnie Green',
-    email: 'bonnie@flowbite.com',
-    position: 'Designer',
-    status: 'Online',
-    image: 'https://randomuser.me/api/portraits/women/44.jpg',
-  },
-  {
-    id: 3,
-    name: 'Jese Leos',
-    email: 'jese@flowbite.com',
-    position: 'Vue JS Developer',
-    status: 'Online',
-    image: 'https://randomuser.me/api/portraits/men/36.jpg',
-  },
-  {
-    id: 4,
-    name: 'Thomas Lean',
-    email: 'thomas@flowbite.com',
-    position: 'UI/UX Engineer',
-    status: 'Online',
-    image: 'https://randomuser.me/api/portraits/men/45.jpg',
-  },
-  {
-    id: 5,
-    name: 'Leslie Livingston',
-    email: 'leslie@flowbite.com',
-    position: 'SEO Specialist',
-    status: 'Offline',
-    image: 'https://randomuser.me/api/portraits/women/47.jpg',
-  },
-];
+const Users = () => {
+  const dispatch = useDispatch();
 
-function Users() {
-  const [showDropdown, setShowDropdown] = useState(false);
+  const [userlist, setUserlist] = useState([]);
+  const [update, setUpdate] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+
+
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+      const users = await dispatch(fetchUserList());
+      setUserlist(users.payload.users);
+    };
+    fetchUsers();
+  }, [update]);
+
+  const blockUser = async (userid, currentStatus) => {
+    const newStatus = !currentStatus;
+
+    try {
+      await  axiosInstance.put(`/authentication/blockUser/${userid}`, { active: newStatus });
+      setUpdate(!update);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const filteredUsers = userlist.filter(user =>
+    user.fullname?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    user.mobile?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
-    <div className="relative overflow-x-auto shadow-md sm:rounded-lg">
-      <div className="flex items-center justify-between flex-column flex-wrap md:flex-row space-y-4 md:space-y-0 pb-4 bg-white dark:bg-gray-900">
-        {/* Action Dropdown */}
-        
-
-        {/* Search */}
+    <div className="overflow-x-auto shadow-md sm:rounded-lg relative">
+      
+      <div className="flex items-center justify-between flex-column flex-wrap md:flex-row space-y-4 md:space-y-0 py-4 pl-8 bg-white dark:bg-gray-900">
         <div className="relative">
           <div className="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
             <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
@@ -62,53 +51,63 @@ function Users() {
           <input
             type="text"
             className="block p-2 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg w-80 bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
-            placeholder="Search for users"
+            placeholder="Search users"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
           />
+        </div>
+        <div className='mr-10'>
+          <div className='px-7 py-2 bg-blue-700 text-white rounded-sm cursor-pointer hover:bg-blue-800 transition-colors duration-300'>Add User</div>
         </div>
       </div>
 
-      {/* User Table */}
       <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
         <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
           <tr>
-            
+            <th className="px-6 py-3">Profile Picture</th>
             <th className="px-6 py-3">Name</th>
             <th className="px-6 py-3">Mobile No</th>
             <th className="px-6 py-3">Email Id</th>
-            <th className="px-6 py-3">No of Orders</th>
+            <th className="px-6 py-3">Status</th>
             <th className="px-6 py-3">Action</th>
           </tr>
         </thead>
         <tbody>
-          {dummyUsers.map((user) => (
-            <tr
-              key={user.id}
-              className="bg-white border-b"
-            >
-              
-              <th className="flex items-center px-6 py-4 font-medium text-gray-900 whitespace-nowrap ">
-                <img className="w-10 h-10 rounded-full" src={user.image} alt={user.name} />
-                <div className="ps-3">
-                  <div className="text-base font-semibold">{user.name}</div>
-                 
-                </div>
-              </th>
-              <td>+91 9348053242</td>
-              <td className="px-6 py-4">dibihembram4@gmail.com</td>
-              <td className="px-6 py-4">
-               <div>1254</div>
-              </td>
-              <td className="px-6 py-4">
-                <a href="#" className="font-medium text-blue-600 dark:text-blue-500 hover:underline">
-                  Block
-                </a>
-              </td>
-            </tr>
-          ))}
+          {filteredUsers.length > 0 &&
+            filteredUsers.map((user, index) => (
+              <tr key={index} className="bg-white border-b">
+                <td className="px-6 py-3">Images</td>
+                <th className="flex items-center px-6 py-4 font-medium text-gray-900 whitespace-nowrap">
+                  <div className="ps-3">
+                    <div className="text-base font-semibold text-black">{user.fullname}{user.userRole === "admin" && <span className="ml-2 text-xs text-gray-500">Admin</span>}</div>
+                  </div>
+                </th>
+                <td className="text-black">{user.mobile}</td>
+                <td className="px-6 py-4 text-black">{user.email}</td>
+                <td className={`px-6 py-4 ${user.active ? 'text-green-700' : 'text-red-700'}`}>
+                  {user.active ? 'Active' : 'Inactive'}
+                </td>
+                <td className="px-6 py-4">
+                  <button
+                    className="font-medium flex flex-row justify-start items-center hover:underline cursor-pointer text-red-500 hover:text-red-700"
+                    onClick={() => blockUser(user._id, user.active)}
+                  >
+                    {user.active ? (
+                      <div className="flex flex-row justify-center items-center gap-1">
+                        <MdBlock />
+                        <div>Block</div>
+                      </div>
+                    ) : (
+                      <div className="text-green-700">Unblock</div>
+                    )}
+                  </button>
+                </td>
+              </tr>
+            ))}
         </tbody>
       </table>
     </div>
   );
-}
+};
 
 export default Users;

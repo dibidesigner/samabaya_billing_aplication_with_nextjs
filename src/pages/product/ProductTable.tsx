@@ -1,186 +1,178 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { resdata } from '../../redux/dashboardslice/productList';
+import axiosInstance from '../../redux/api/apiUrl';
+import { RiDeleteBin6Line } from "react-icons/ri";
+import { HiMiniMagnifyingGlass } from "react-icons/hi2";
 
 const ProductTable = () => {
-  const products = [
-    {
-      id: 1,
-      image: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/mbp16-spacegray-select-202110?wid=904&hei=840&fmt=jpeg&qlt=90&.v=1632788574000',
-      name: 'Apple MacBook Pro 17"',
-      color: 'Silver',
-      category: 'Laptop',
-      accessories: 'Yes',
-      available: 'Yes',
-      price: '$2999',
-    },
-    {
-      id: 2,
-      image: 'https://img-prod-cms-rt-microsoft-com.akamaized.net/cms/api/am/imageFileData/RE4OXzi?ver=3a58',
-      name: 'Microsoft Surface Pro',
-      color: 'White',
-      category: 'Laptop PC',
-      accessories: 'No',
-      available: 'Yes',
-      price: '$1999',
-    },
-    {
-      id: 3,
-      image: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/MMMQ3?wid=572&hei=572&fmt=jpeg&qlt=95&.v=1645715066261',
-      name: 'Magic Mouse 2',
-      color: 'Black',
-      category: 'Accessories',
-      accessories: 'Yes',
-      available: 'No',
-      price: '$99',
-    },
-    {
-      id: 4,
-      image: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/MKUQ3_VW_34FR+watch-45-alum-midnight-nc-7s_VW_34FR_WF_CO?wid=1400&hei=1400&trim=1,0&fmt=p-jpg&qlt=95&.v=1632171038000,1631661680000',
-      name: 'Apple Watch',
-      color: 'Black',
-      category: 'Watches',
-      accessories: 'Yes',
-      available: 'No',
-      price: '$199',
-    },
-    {
-      id: 5,
-      image: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/imac-24-blue-selection-hero-202104?wid=904&hei=840&fmt=jpeg&qlt=90&.v=1617492405000',
-      name: 'Apple iMac',
-      color: 'Silver',
-      category: 'PC',
-      accessories: 'Yes',
-      available: 'Yes',
-      price: '$2999',
-    },
-    {
-      id: 6,
-      image: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/MME73?wid=572&hei=572&fmt=jpeg&qlt=95&.v=1632861342000',
-      name: 'Apple AirPods',
-      color: 'White',
-      category: 'Accessories',
-      accessories: 'No',
-      available: 'Yes',
-      price: '$399',
-    },
-    {
-      id: 7,
-      image: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/ipad-pro-finish-select-202212-12-9inch-space-gray-wifi_FMT_WHH?wid=1280&hei=720&fmt=jpeg&qlt=90&.v=1670866209137',
-      name: 'iPad Pro',
-      color: 'Gold',
-      category: 'Tablet',
-      accessories: 'No',
-      available: 'Yes',
-      price: '$699',
-    },
-    {
-      id: 8,
-      image: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/MK2C3?wid=572&hei=572&fmt=jpeg&qlt=95&.v=1628010471000',
-      name: 'Magic Keyboard',
-      color: 'Black',
-      category: 'Accessories',
-      accessories: 'Yes',
-      available: 'Yes',
-      price: '$99',
-    },
-    {
-      id: 9,
-      image: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/apple-tv-4k-hero-select-202210_FMT_WHH?wid=640&hei=600&fmt=jpeg&qlt=90&.v=1664896361164',
-      name: 'Apple TV 4K',
-      color: 'Black',
-      category: 'TV',
-      accessories: 'Yes',
-      available: 'No',
-      price: '$179',
-    },
-    {
-      id: 10,
-      image: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/airtag-double-select-202104?wid=445&hei=370&fmt=jpeg&qlt=95&.v=1617761672000',
-      name: 'AirTag',
-      color: 'Silver',
-      category: 'Accessories',
-      accessories: 'Yes',
-      available: 'No',
-      price: '$29',
-    },
-  ];
+  const dispatch = useDispatch();
+
+  const [data, setData] = useState([]);
+  const [activeid, setActiveId] = useState(false);
+  const [deleteId, setDeleteId] = useState(false);
+  const [productId, setProductId] = useState("");
+  const [apistatuscode, setApistatus] = useState(0);
+  const [popup, setPopup] = useState(false);
+
+  // ✅ NEW: Search state
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // ✅ NEW: Filtered data
+  const filteredData = data.filter((item) =>
+    item.productName?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  useEffect(() => {
+    const fetchdata = async () => {
+      try {
+        const res = await dispatch(resdata());
+        setData(res?.payload?.products);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    fetchdata();
+  }, [apistatuscode, activeid]);
+
+  const handleToggle = async (productstatus, productid) => {
+    try {
+      if (productstatus === undefined || !productid) {
+        console.log("Please provide product id & status");
+        return;
+      }
+
+      const payload = {
+        availability: productstatus,
+        productid,
+      };
+
+      await axiosInstance.post("/admin/product/activeproduct", payload);
+      setActiveId(!activeid);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const deleteOption = (id) => {
+    setDeleteId(true);
+    setProductId(id);
+  };
+
+  const deleteProduct = async (prodId) => {
+    try {
+      const res = await axiosInstance.post("/admin/product/deleteProduct", { productId: prodId });
+      setApistatus(res.status);
+      setPopup(true);
+      setTimeout(() => setPopup(false), 2000);
+    } catch (error) {
+      console.error("Delete failed:", error);
+      setApistatus(500);
+      setPopup(true);
+      setTimeout(() => setPopup(false), 2000);
+    }
+  };
 
   return (
     <div className="relative overflow-x-auto shadow-md sm:rounded-lg">
+      {/* ✅ NEW: Success/Error Popup */}
+      <div className="absolute top-16 left-1/2 -translate-x-1/2">
+        {popup && (
+          apistatuscode === 200 ? (
+            <div className="px-20 py-5 bg-white rounded-sm text-green-700">Successfully Deleted</div>
+          ) : (
+            <div className="px-20 py-5 bg-white rounded-sm text-red-700">Failed to Delete product</div>
+          )
+        )}
+      </div>
+
+      {/* ✅ NEW: Delete Confirmation Modal */}
+      <div className="absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2">
+        {deleteId && (
+          <div className="px-32 py-8 bg-white border rounded-sm flex flex-col justify-center items-center gap-5">
+            <div className="text-lg" onClick={() => setDeleteId(false)}>Are you sure to Delete</div>
+            <div onClick={() => setDeleteId(false)} className="flex flex-row justify-center items-center gap-5">
+              <div className="text-red-700 cursor-pointer hover:text-red-800">Close</div>
+              <div
+                className="px-7 py-2 bg-green-600 hover:bg-green-800 transition-colors text-white rounded-sm cursor-pointer"
+                onClick={() => deleteProduct(productId)}
+              >
+                Confirm
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ✅ NEW: Search Input */}
+      <div className="flex justify-end p-4 ">
+        <div className='relative'>
+           <input
+          type="text"
+          placeholder="Search products..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="px-4 py-2 border border-gray-300 rounded-md w-64 pl-10"
+        />
+        <div className='absolute top-1/2 -translate-1/2 left-5'>
+          <HiMiniMagnifyingGlass />
+        </div>
+        </div>
+        
+      </div>
+
+      {/* Table */}
       <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
         <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
           <tr>
-            <th scope="col" className="p-4">
-              SL. No.
-            </th>
-            <th scope="col" className="px-6 py-3">
-              Image
-            </th>
-            <th scope="col" className="px-6 py-3">
-              Product name
-            </th>
-            <th scope="col" className="px-6 py-3">
-              Color
-            </th>
-            <th scope="col" className="px-6 py-3">
-              Category
-            </th>
-            <th scope="col" className="px-6 py-3">
-              Accessories
-            </th>
-            <th scope="col" className="px-6 py-3">
-              Available
-            </th>
-            <th scope="col" className="px-6 py-3">
-              Price
-            </th>
-            <th scope="col" className="px-6 py-3">
-              Action
-            </th>
+            <th className="p-4">SL. No.</th>
+            <th className="px-6 py-3 text-center">Image</th>
+            <th className="px-6 py-3">Product name</th>
+            <th className="px-6 py-3 text-center">Quantity</th>
+             <th className="px-6 py-3 text-center">Stock</th>
+            <th className="px-6 py-3">Price</th>
+            <th className="px-6 py-3">Description</th>
+            <th className="px-6 py-3">Available</th>
+            <th className="px-6 py-3 text-center">Action</th>
           </tr>
         </thead>
-        <tbody>
-          {products.map((product,index) => (
-            <tr
-              key={product.id}
-              className="bg-white border-b dark:bg-gray-800 dark:border-gray-700 border-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600"
-            >
-              <td className="w-4 p-4">
-                {index+1}
-              </td>
-              <td className="px-6 py-4">
-                <img 
-                  src={product.image} 
-                  alt={product.name} 
-                  className="w-10 h-10 rounded-sm object-cover"
-                />
-              </td>
-              <th
-                scope="row"
-                className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap dark:text-white"
-              >
-                {product.name}
-              </th>
-              <td className="px-6 py-4">{product.color}</td>
-              <td className="px-6 py-4">{product.category}</td>
-              <td className="px-6 py-4">{product.accessories}</td>
-              <td className="px-6 py-4">{product.available}</td>
-              <td className="px-6 py-4">{product.price}</td>
-              <td className="flex items-center px-6 py-4">
-                <a
-                  href="#"
-                  className="font-medium text-blue-600 dark:text-blue-500 hover:underline"
-                >
-                  Edit
-                </a>
-                <a
-                  href="#"
-                  className="font-medium text-red-600 dark:text-red-500 hover:underline ms-3"
-                >
-                  Remove
-                </a>
-              </td>
+        <tbody className='w-full'>
+          {filteredData.length > 0 ? (
+            filteredData.map((item, index) => (
+              <tr key={item._id} className="bg-white border-b border-gray-200 hover:bg-gray-50">
+                <td className="w-4 p-4">{index + 1}</td>
+                <td className="px-6 py-4 text-center">
+                  <img src={item.imageBase641} alt="product" className="w-24 h-auto mx-auto" />
+                </td>
+                <td className="px-6 py-4 font-medium whitespace-nowrap text-black">{item.productName}</td>
+                <td className="px-6 py-4 text-center text-black"><span className='font-bold mr-2'>{item.quantity}</span>{item.productUnit}</td>
+                <td className="px-6 py-4 text-center text-black"><span className='font-bold'>{item.stock} </span>P</td>
+                <td className="px-6 py-4 text-green-500 font-semibold">₹{item.price}.00</td>
+                <td className="px-6 py-4">{item.description}</td>
+                <td className="px-6 py-4">
+                  <label className="inline-flex items-center cursor-pointer">
+                    <input type="checkbox" value="" className="sr-only peer" checked={item.availability} onChange={()=>handleToggle(!item.availability,item._id)}/>
+                    <div className="relative w-11 h-6 bg-gray-200 rounded-full peer  dark:bg-gray-700 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-blue-600 dark:peer-checked:bg-blue-600"></div>
+                  </label>
+                </td>
+                <td className="px-6 py-4 text-center">
+                  <div className="flex items-center justify-center gap-5">
+                    <a href="#" className="text-blue-600 hover:underline">Edit</a>
+                    <div
+                      className="text-red-600 hover:underline cursor-pointer"
+                      onClick={() => deleteOption(item._id)}
+                    >
+                      <RiDeleteBin6Line size={17} />
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr className="bg-white border-b">
+              <td colSpan={8} className="text-center py-6 text-black">No matching products found.</td>
             </tr>
-          ))}
+          )}
         </tbody>
       </table>
     </div>

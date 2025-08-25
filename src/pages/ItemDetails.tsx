@@ -20,6 +20,8 @@ const ItemDetails = () => {
     }
   }, [itemid]);
 
+  console.log(orderData)
+
 
   return (
    <main className="flex-1 p-4 overflow-y-auto bg-gray-50">

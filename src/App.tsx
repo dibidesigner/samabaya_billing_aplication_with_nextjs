@@ -12,7 +12,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { ToastContainer } from 'react-toastify';
 import AddOrders from "./pages/orders/AddOrders"
 import ItemDetails from './pages/ItemDetails';
-import ProductCategory from './pages/productCategory';
+import ProductCategory from "./pages/ProductCategory"
 
 
 

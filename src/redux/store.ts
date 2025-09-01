@@ -16,7 +16,7 @@ export const store = configureStore({
     authSlice:authSlice,
     resdata:resdata,
     userList:userList,
-    orderlist: orderlistReducer,
+    orderlistReducer,
     productcategory:categoryslice,
     weightunit:weightunit
   },

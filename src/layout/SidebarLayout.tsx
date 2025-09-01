@@ -1,36 +1,30 @@
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
-import { loginUser } from '../redux/auth/authSlice';
-import { logout } from '../redux/auth/authSlice';
-import { useEffect } from 'react';
+import axiosInstance from '../redux/api/apiUrl';
 
 
 
 const SidebarLayout = () => {
+
+  
+
   const { pathname } = useLocation();
 
-  const dispatch = useDispatch()
   const navigate = useNavigate()
 
-
+  const logoutFunction=async()=>{
+     const res = await axiosInstance.post("/authentication/logout")
+     console.log(res.data)
+     navigate("/")
+  }
+  
   const activeClass = (path:any) =>
     pathname === path
       ? 'bg-blue-600 text-white'
       : 'hover:text-green-500 text-white';
 
 
-  const logouthandle =async () =>{
-    dispatch(logout())
-    navigate("/")
-  }    
+  
 
-  useEffect(()=>{
-    const user =localStorage.getItem("user")
-
-    if (!user){
-      navigate("/")
-    }
-  })
 
   return (
     <div className="flex h-screen">
@@ -58,7 +52,7 @@ const SidebarLayout = () => {
             Settings
           </Link>
 
-          <div onClick={logouthandle} className='px-10 py-2 bg-red-700 rounded-sm text-white cursor-pointer'>
+          <div onClick={logoutFunction} className='px-10 py-2 bg-red-700 rounded-sm text-white cursor-pointer'>
              log out
           </div>
         </nav>

@@ -5,7 +5,7 @@ import axiosInstance from "../api/apiUrl";
 export const orderhistory = createAsyncThunk(
   "orderlist/fetchorderlist",
   async () => {
-    const res = await axiosInstance.get("/admin/product/orderlist");
+    const res = await axiosInstance.get("/order/allorderlist");
     return res.data;
   }
 );

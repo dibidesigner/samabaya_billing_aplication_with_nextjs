@@ -16,7 +16,8 @@ function Orderslist() {
   }, [dispatch]);
 
   // Update local state when Redux store updates
-  const orderList = useSelector((state) => state?.orderlist);
+  const orderList = useSelector((state) => state?.orderlistReducer);
+  console.log()
 
   useEffect(() => {
     if (orderList?.orderList?.Orderlist) {
@@ -59,7 +60,7 @@ function Orderslist() {
               <th className="px-6 py-3">Customer</th>
               <th className="px-6 py-3">Ordered on</th>
               <th className="px-6 py-3">Delivery Address</th>
-              <th className="px-6 py-3">Payment Status</th>
+              <th className="px-6 py-3">Payment Mode</th>
               <th className="px-6 py-3">Price</th>
               <th className="px-6 py-3">No of Item</th>
               <th className="px-6 py-3 pl-10">Delivery Status</th>
@@ -68,8 +69,8 @@ function Orderslist() {
           </thead>
 
           <tbody className="w-full h-[600px] overflow-hidden overflow-y-auto">
-            {newOrderList.length > 0 ? (
-              newOrderList.map((item, index) => (
+            {orderList?.orderList?.orderlist.length > 0 ? (
+              (orderList?.orderList?.orderlist).map((item, index) => (
                 <tr
                   key={index}
                   className="bg-white border-b hover:bg-gray-50"
@@ -79,16 +80,16 @@ function Orderslist() {
                     scope="row"
                     className="px-6 py-4 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300" onClick={()=>itemDetails(item._id)}
                   >
-                    {item.orderId}
+                    {item._id}
                   </th>
-                  <td className="px-6 py-4">{item.user}</td>
+                  <td className="px-6 py-4">{item?.address?.fullname}</td>
                   <td className="px-6 py-4">{item.createdAt}</td>
-                  <td className="px-6 py-4 text-black">{item.deliveryAddress}</td>
+                  <td className="px-6 py-4 text-black">{item?.address?.address}{" "}({item?.address?.mobileno})</td>
                   <td className="px-6 py-4">
                     {item.paymentStatus}
                   </td>
-                  <td className="px-6 py-4">{item.totalAmount}</td>
-                  <td className="px-6 py-4 text-center text-black">{item.items.length}</td>
+                  <td className="px-6 py-4">{item.totalprice}.00/-</td>
+                  <td className="px-6 py-4 text-center text-black"></td>
                   <td className=" px-6 py-4 text-center">
                     <span>{item.status == "Accepted" ? <div className="text-yellow-400">Accepted</div> : <div className="text-red-500">Pending</div>}</span>
                   </td>

@@ -3,6 +3,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { orderhistory } from "../redux/product/orderhistory";
 import { Link, useNavigate } from "react-router-dom";
 import axiosInstance from "../redux/api/apiUrl";
+import { IoMdCall } from "react-icons/io";
+import { MdOutlineEmail } from "react-icons/md";
 
 function Orderslist() {
   const dispatch = useDispatch();
@@ -17,102 +19,133 @@ function Orderslist() {
 
   // Update local state when Redux store updates
   const orderList = useSelector((state) => state?.orderlistReducer);
-  console.log()
+
 
   useEffect(() => {
-    if (orderList?.orderList?.Orderlist) {
-      setNewOrderList(orderList.orderList.Orderlist);
-    }
+      setNewOrderList(orderList?.orderList?.orderlist);
   }, [orderList]);
+
+
 
   const itemDetails=(itemid:any)=>{
      navigate(`/dashboard/itemdetails/${itemid}`)
   }
 
-  const orderAccept = async (itemid) => {
-    try {
-      await axiosInstance.post("/order/orderaccept", { itemid });
-      dispatch(orderhistory());
-    } catch (error) {
-      console.error('Failed to accept order:', error);
-    }
+  // const orderAccept = async (itemid:any) => {
+  //   try {
+  //     await axiosInstance.post("/order/orderaccept", { itemid });
+  //     dispatch(orderhistory());
+  //   } catch (error) {
+  //     console.error('Failed to accept order:', error);
+  //   }
+  // };
+
+  function formatDateTime(isoString:any) {
+  const date = new Date(isoString);
+
+  console.log(newOrderList)
+  
+ 
+  
+  const options = {
+    year: "numeric",
+    month: "short",   // e.g. Sep
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
   };
+
+  return date.toLocaleString("en-US", options);
+}
+
 
 
   return (
     <>
-      <div className="w-full pt-8 pb-2 flex flex-row justify-between items-center font-bold px-3">
+      <div className="w-full pt-1 pb-2 flex flex-row justify-between items-center font-bold mt-3">
         <div>Order List :</div>
-        <Link
+        {/* <Link
           to="/dashboard/addorders"
           className="px-7 py-2 bg-blue-700 rounded-sm text-white cursor-pointer hover:bg-blue-800 transition-colors duration-300"
         >
           Place a Order
-        </Link>
+        </Link> */}
+        <div className="font-normal mr-5 cursor-pointer text-green-700 hover:text-green-900 transition-colors duration-500">Store Sales</div>
       </div>
 
       <div className="relative w-full overflow-x-auto">
         <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-          <thead className="w-full text-xs text-white uppercase bg-gray-50 dark:bg-[#42864C]">
+          <thead className="w-full text-xs text-white uppercase  bg-gradient-to-r from-[#064232] to-[#0a6f52]">
             <tr>
               <th scope="col" className="p-4">#</th>
               <th className="px-6 py-3">Order Id</th>
               <th className="px-6 py-3">Customer</th>
               <th className="px-6 py-3">Ordered on</th>
               <th className="px-6 py-3">Delivery Address</th>
-              <th className="px-6 py-3">Payment Mode</th>
               <th className="px-6 py-3">Price</th>
-              <th className="px-6 py-3">No of Item</th>
               <th className="px-6 py-3 pl-10">Delivery Status</th>
-              <th className="px-6 py-3 pl-10">Action</th>
+              
             </tr>
           </thead>
 
           <tbody className="w-full h-[600px] overflow-hidden overflow-y-auto">
-            {orderList?.orderList?.orderlist.length > 0 ? (
-              (orderList?.orderList?.orderlist).map((item, index) => (
-                <tr
-                  key={index}
-                  className="bg-white border-b hover:bg-gray-50"
-                >
-                  <td className="w-4 p-4">{index + 1}</td>
-                 <th
-                    scope="row"
-                    className="px-6 py-4 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300" onClick={()=>itemDetails(item._id)}
-                  >
-                    {item._id}
-                  </th>
-                  <td className="px-6 py-4">{item?.address?.fullname}</td>
-                  <td className="px-6 py-4">{item.createdAt}</td>
-                  <td className="px-6 py-4 text-black">{item?.address?.address}{" "}({item?.address?.mobileno})</td>
-                  <td className="px-6 py-4">
-                    {item.paymentStatus}
-                  </td>
-                  <td className="px-6 py-4">{item.totalprice}.00/-</td>
-                  <td className="px-6 py-4 text-center text-black"></td>
-                  <td className=" px-6 py-4 text-center">
-                    <span>{item.status == "Accepted" ? <div className="text-yellow-400">Accepted</div> : <div className="text-red-500">Pending</div>}</span>
-                  </td>
-                  <td className=" px-6 py-4">
-                    {
-                      item.status !== "Accepted" ?(
-                   
-                    <span className="px-7 py-2 bg-yellow-300 hover:bg-yellow-400 transition-colors duration-300 rounded-sm cursor-pointer text-black" onClick={()=>orderAccept(item._id)}>Accept</span> ): (<div className="w-full text-center">Accepted</div>)
-                     }
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td
-                  colSpan="9"
-                  className="text-center p-4 font-semibold text-gray-600"
-                >
-                  No orders found.
-                </td>
-              </tr>
-            )}
-          </tbody>
+  {(newOrderList || []).map((item, index) => (
+    <tr
+      key={item._id}
+      className="bg-white border-b hover:bg-green-100 border-gray-300"
+    >
+      <td className="w-4 p-4">{index + 1}</td>
+      <th
+        scope="row"
+        className="px-6 py-4 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300 relative group"
+        onClick={() => itemDetails(item?._id)}
+      >
+        {!item?.orderid ? item?.productId?._id : item?.orderid}<span className="text-sm text-orange-700 ml-2">({item?.products.length})</span>
+
+
+        <div className="absolute hidden z-50 group-hover:block bg-green-700 flex flex-col justify-start items-center gap-3 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
+          {(item?.products).map((item,index)=>(
+            <div key={index}>
+               <div> <span className="font-normal">{index + 1}</span>{" "}<span >{item?.productId?.productName}</span></div>
+            </div>
+            ))
+          }
+        </div>
+      </th>
+      <td className="px-6 py-4 text-black relative group">
+        {item?.address?.fullname}
+        
+         {/* Tooltip */}
+        <div className="absolute hidden z-50 group-hover:block bg-green-700 flex flex-col justify-start items-center gap-3 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
+          <div className="flex flex-row justify-start items-center gap-2"><IoMdCall /><div>{item?.address?.mobileno}</div></div>
+          <div className="flex flex-row justify-start items-center gap-2"><MdOutlineEmail /><div>{item?.address?.emailid}</div></div>
+        </div>
+      </td>
+      <td className="px-6 py-4 text-gray-400">{formatDateTime(item.createdAt)}</td>
+      <td className="px-6 py-4 text-black relative group">
+        {item?.address?.address} ({item?.address?.mobileno})
+        
+        {/* Tooltip */}
+        <div className="absolute hidden z-50 group-hover:block bg-green-700 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
+          {item?.address?.address}, {item?.address?.landmark}, {item?.address?.city}, , Pincode - {item?.address?.pincode}
+        </div>
+      </td>
+      <td className="px-6 py-4 font-semibold text-green-800">{item.totalprice}.00/-</td>
+     
+      <td className="px-6 py-4 text-center">
+        <span>
+          {item.status === "Accepted" ? (
+            <div className="text-yellow-400">Accepted</div>
+          ) : (
+            <div className="text-red-500">Pending</div>
+          )}
+        </span>
+      </td>
+     
+    </tr>
+  ))}
+</tbody>
         </table>
       </div>
     </>

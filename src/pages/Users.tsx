@@ -3,6 +3,7 @@ import { fetchUserList } from '../redux/auth/userList';
 import { useEffect, useState } from 'react';
 import { MdBlock } from 'react-icons/md';
 import axiosInstance from '../redux/api/apiUrl';
+import imageObj from '../imageObj';
 
 const Users = () => {
   const dispatch = useDispatch();
@@ -39,9 +40,9 @@ const Users = () => {
   );
 
   return (
-    <div className="overflow-x-auto shadow-md sm:rounded-lg relative">
+    <div className="overflow-x-auto  sm:rounded-lg relative">
       
-      <div className="flex items-center justify-between flex-column flex-wrap md:flex-row space-y-4 md:space-y-0 py-4 pl-8 bg-white dark:bg-gray-900">
+      <div className="flex items-center justify-between flex-column flex-wrap md:flex-row space-y-4 md:space-y-0 py-4 pl-8 bg-gradient-to-r from-[#064232] to-[#0a6f52]">
         <div className="relative">
           <div className="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
             <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
@@ -50,20 +51,21 @@ const Users = () => {
           </div>
           <input
             type="text"
-            className="block p-2 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg w-80 bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white"
+            className="block p-2 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg w-80 bg-white focus:ring-blue-500 focus:border-blue-500 "
             placeholder="Search users"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
         <div className='mr-10'>
-          <div className='px-7 py-2 bg-blue-700 text-white rounded-sm cursor-pointer hover:bg-blue-800 transition-colors duration-300'>Add User</div>
+          <div className='px-7 py-2 bg-[#D6D85D] text-black rounded-sm cursor-pointer hover:bg-blue-800 transition-colors duration-300'>Add User</div>
         </div>
       </div>
 
       <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-        <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+        <thead className="text-xs text-white uppercase bg-[#2F5249]  ">
           <tr>
+            <th className="px-6 py-3">#</th>
             <th className="px-6 py-3">Profile Picture</th>
             <th className="px-6 py-3">Name</th>
             <th className="px-6 py-3">Mobile No</th>
@@ -75,8 +77,13 @@ const Users = () => {
         <tbody>
           {filteredUsers.length > 0 &&
             filteredUsers.map((user, index) => (
-              <tr key={index} className="bg-white border-b">
-                <td className="px-6 py-3">Images</td>
+              <tr key={index} className="bg-white border-b border-gray-200">
+                <td className="px-6 py-3">{index + 1}</td>
+                <td className="px-6 py-3">
+                  <div className='w-12 h-12 rounded-full overflow-hidden'>
+                     <img src={user?.profileImage || (user?.gender == "Male" ? imageObj.maleimage : imageObj.femaleimage )} alt={user?.fullname} className='w-full h-full' />
+                  </div> 
+                </td>
                 <th className="flex items-center px-6 py-4 font-medium text-gray-900 whitespace-nowrap">
                   <div className="ps-3">
                     <div className="text-base font-semibold text-black">{user.fullname}{user.userRole === "admin" && <span className="ml-2 text-xs text-gray-500">Admin</span>}</div>

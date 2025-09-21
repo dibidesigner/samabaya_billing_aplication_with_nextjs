@@ -98,7 +98,7 @@ export default function ProductCategory() {
             disabled={loading}
           />
           <button
-            className="px-7 h-12 bg-blue-700 hover:bg-blue-800 rounded-r-xl text-white"
+            className="px-7 h-12 bg-[#D6D85D] rounded-r-xl text-black"
             onClick={addingCategory}
             disabled={loading}
           >
@@ -107,9 +107,9 @@ export default function ProductCategory() {
         </div>
       </div>
 
-      <div className="overflow-x-auto w-full mb-10 bg-[#262d34]">
-        <table className="w-full border border-gray-200 rounded-lg table-fixed">
-          <thead className="bg-gray-100 text-black">
+      <div className="overflow-x-auto w-full mb-10">
+        <table className="w-full  rounded-lg table-fixed">
+          <thead className="bg-gray-100 text-white w-full bg-gradient-to-r from-[#064232] to-[#0a6f52]">
             <tr>
               <th className="py-3 px-4 w-[80px] text-left">Sl. No.</th>
               <th className="py-3 px-4 w-[250px] text-left">Category Name</th>
@@ -122,7 +122,7 @@ export default function ProductCategory() {
               productCategory.map((item: any, index: number) => (
                 <tr
                   key={item._id}
-                  className="border-t border-gray-500 text-white hover:bg-gray-700 transition-colors"
+                  className="border-t border-gray-200 text-black  transition-colors"
                 >
                   <td className="py-3 px-4 text-left">{index + 1}</td>
                   <td className="py-3 px-4 text-left">{item.prouctCategory}</td>
@@ -160,7 +160,7 @@ export default function ProductCategory() {
             disabled={weightLoading}
           />
           <button
-            className="px-7 h-12 bg-blue-700 hover:bg-blue-800 rounded-r-xl text-white"
+            className="px-7 h-12 bg-[#D6D85D] rounded-r-xl text-black"
             onClick={addingWeightunit}
             disabled={weightLoading}
           >
@@ -169,9 +169,9 @@ export default function ProductCategory() {
         </div>
       </div>
 
-      <div className="overflow-x-auto w-full bg-[#262d34]">
-        <table className="w-full border border-gray-200 rounded-lg table-fixed">
-          <thead className="bg-gray-100">
+      <div className="overflow-x-auto w-full ">
+        <table className="w-full  rounded-lg table-fixed">
+          <thead className="text-white w-full bg-gradient-to-r from-[#064232] to-[#0a6f52]">
             <tr>
               <th className="py-3 px-4 w-[80px] text-left">Sl. No.</th>
               <th className="py-3 px-4 w-[200px] text-left">Unit Name</th>
@@ -184,7 +184,7 @@ export default function ProductCategory() {
               weightUnits.map((item: any, index: number) => (
                 <tr
                   key={item._id}
-                  className="border-t border-gray-500 text-white hover:bg-gray-700 transition-colors"
+                  className="border-t border-gray-200 text-black transition-colors"
                 >
                   <td className="py-3 px-4 text-left">{index + 1}</td>
                   <td className="py-3 px-4 text-left">{item.weightunit}</td>

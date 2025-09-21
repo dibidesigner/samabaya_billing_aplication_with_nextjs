@@ -62,65 +62,59 @@ function Dashboard() {
 
   return (
     <div className="w-full flex flex-col justify-start items-center px-4">
-      <header className="w-full flex justify-end items-center my-5">
-        <h1 className="text-xl font-semibold">Welcome, {logeduser?.email} </h1>
+      <header className="w-full flex justify-between items-center mb-4">
+        <div>Dashboard</div>
+        <h1 className="text-sm font-semibold">Welcome, {logeduser?.email} </h1>
       </header>
 
-      <div className="w-full grid grid-cols-1 xl:grid-cols-5 gap-4">
+      <div className="w-full grid grid-cols-12 xl:grid-cols-5 gap-4">
         {/* Left Grid: Cards */}
-        <div className="col-span-2 grid grid-cols-2 gap-4 h-[400px]">
+        <div className="col-span-12 grid grid-cols-12 gap-4 ">
           {/* Card 1 */}
-          <div className="bg-[#E3F9E7] h-[200px] rounded shadow grid grid-cols-3 px-6">
+          <div className="col-span-4 bg-[#E3F9E7] h-[100px] rounded shadow grid grid-cols-3 px-6">
             <div className="col-span-1 flex justify-center items-center">
               <img src={ordericon} className="size-16" />
             </div>
             <Link to="/dashboard/orders" className="col-span-2 flex flex-col justify-center items-center">
               <div className="text-sm">Total Orders</div>
-              <div className="text-4xl">{dbdata?.totalOrders || 0}</div>
+              <div className="text-3xl">{dbdata?.totalOrders || 0}</div>
             </Link>
           </div>
 
           {/* Card 2 */}
-          <Link to="/dashboard/products"  className="bg-[#F9F9E3] h-[200px] rounded shadow grid grid-cols-3 px-6">
+          <Link to="/dashboard/products"  className="bg-[#F9F9E3] col-span-4 h-[100px] rounded shadow grid grid-cols-3 px-6">
             <div className="col-span-1 flex justify-center items-center">
               <img src={products} className="size-16" />
             </div>
             <div className="col-span-2 flex flex-col justify-center items-center">
               <div className="text-sm">Total Products</div>
-              <div className="text-4xl">{dbdata?.totalProducts || 0}</div>
+              <div className="text-3xl">{dbdata?.totalProducts || 0}</div>
             </div>
           </Link>
 
           {/* Card 3 */}
-          <Link to="/dashboard/user" className="bg-[#E3F7F9] h-[200px] rounded shadow grid grid-cols-3 px-6">
+          <Link to="/dashboard/user" className="bg-[#E3F7F9] col-span-4 h-[100px] rounded shadow grid grid-cols-3 px-6">
             <div className="col-span-1 flex justify-center items-center">
               <img src={group} className="size-16" />
             </div>
             <div className="col-span-2 flex flex-col justify-center items-center">
               <div className="text-sm">Total Users</div>
-              <div className="text-4xl">{dbdata?.totalUsers || 0}</div>
+              <div className="text-3xl">{dbdata?.totalUsers || 0}</div>
             </div>
           </Link>
 
-          {/* Card 4 */}
-          <div className="bg-[#FEF0FF] h-[200px] rounded shadow grid grid-cols-3 px-6">
-            <div className="col-span-1 flex justify-center items-center">
-              <img src={ordericon} className="size-16" />
-            </div>
-            <div className="col-span-2 flex flex-col justify-center items-center">
-              <div className="text-sm">Total Earned</div>
-              <div className="text-4xl">12454</div>
-            </div>
-          </div>
+          
         </div>
 
         {/* Right Box */}
-        <div className="col-span-3 bg-[#EFFBE2] h-[415px] rounded shadow flex items-center justify-center text-lg font-bold">
-         <ApexChart />
-        </div>
+        
       </div>
 
       {/* Orders List */}
+
+      {/* <div className="w-full bg-[#EFFBE2] h-[400px] rounded shadow flex items-center justify-center text-lg font-bold">
+         <ApexChart /> 
+        </div> */}
       
       <Orderslist />
     </div>

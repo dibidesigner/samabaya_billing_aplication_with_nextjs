@@ -8,7 +8,6 @@ export const fetchDashboardData = createAsyncThunk(
   'dashboard/fetchDashboardData',
   async () => {
     const res = await axiosInstance.post('/admin/dashboard')
-    console.log(res.data)
     return res.data
   }
 )

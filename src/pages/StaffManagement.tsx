@@ -1,0 +1,154 @@
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { orderhistory } from "../redux/product/orderhistory";
+import { useNavigate } from "react-router-dom";
+import { IoMdCall } from "react-icons/io";
+import { MdOutlineEmail } from "react-icons/md";
+import { LuPlus } from "react-icons/lu";
+
+function StaffManagement() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate()
+
+  const [newOrderList, setNewOrderList] = useState([]);
+
+  // Fetch order history on component mount
+  useEffect(() => {
+    dispatch(orderhistory());
+  }, [dispatch]);
+
+  // Update local state when Redux store updates
+  const orderList = useSelector((state) => state?.orderlistReducer);
+
+
+  useEffect(() => {
+      setNewOrderList(orderList?.orderList?.orderlist);
+  }, [orderList]);
+
+
+
+  const itemDetails=(itemid:any)=>{
+     navigate(`/dashboard/itemdetails/${itemid}`)
+  }
+
+  // const orderAccept = async (itemid:any) => {
+  //   try {
+  //     await axiosInstance.post("/order/orderaccept", { itemid });
+  //     dispatch(orderhistory());
+  //   } catch (error) {
+  //     console.error('Failed to accept order:', error);
+  //   }
+  // };
+
+  function formatDateTime(isoString:any) {
+  const date = new Date(isoString);
+
+  
+ 
+  
+  const options = {
+    year: "numeric",
+    month: "short",   // e.g. Sep
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  };
+
+  return date.toLocaleString("en-US", options);
+}
+
+
+
+  return (
+    <>
+      <div className="w-full pt-1 pb-2 flex flex-row justify-between items-center font-bold mt-3">
+        <div>Staff Management :</div>
+        {/* <Link
+          to="/dashboard/addorders"
+          className="px-7 py-2 bg-blue-700 rounded-sm text-white cursor-pointer hover:bg-blue-800 transition-colors duration-300"
+        >
+          Place a Order
+        </Link> */}
+        <div className="font-normal mr-5 cursor-pointer flex flex-row justify-center items-center gap-1 text-green-700 hover:text-green-900 transition-colors duration-500"> <LuPlus /> Add Employee</div>
+      </div>
+
+      <div className="relative w-full overflow-x-auto">
+        <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+          <thead className="w-full text-xs text-white uppercase  bg-gradient-to-r from-[#064232] to-[#0a6f52]">
+            <tr>
+              <th scope="col" className="p-4">#</th>
+              <th className="px-6 py-3">Employee Id</th>
+              <th className="px-6 py-3">Full Name</th>
+              <th className="px-6 py-3">Join On</th>
+              <th className="px-6 py-3">Adhar No</th>
+              <th className="px-6 py-3">Price</th>
+              <th className="px-6 py-3 pl-10">Status</th>
+              
+            </tr>
+          </thead>
+
+          <tbody className="w-full h-[600px] overflow-hidden overflow-y-auto">
+  {(newOrderList || []).map((item, index) => (
+    <tr
+      key={item._id}
+      className="bg-white border-b hover:bg-green-100 border-gray-300"
+    >
+      <td className="w-4 p-4">{index + 1}</td>
+      <th
+        scope="row"
+        className="px-6 py-4 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300 relative group"
+        onClick={() => itemDetails(item?._id)}
+      >
+        {!item?.orderid ? item?.productId?._id : item?.orderid}<span className="text-sm text-orange-700 ml-2">({item?.products.length})</span>
+
+
+        <div className="absolute hidden z-50 group-hover:block bg-green-700 flex flex-col justify-start items-center gap-3 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
+          {(item?.products).map((item,index)=>(
+            <div key={index}>
+               <div> <span className="font-normal">{index + 1}</span>{" "}<span >{item?.productId?.productName}</span></div>
+            </div>
+            ))
+          }
+        </div>
+      </th>
+      <td className="px-6 py-4 text-black relative group">
+        {item?.address?.fullname}
+        
+         {/* Tooltip */}
+        <div className="absolute hidden z-50 group-hover:block bg-green-700 flex flex-col justify-start items-center gap-3 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
+          <div className="flex flex-row justify-start items-center gap-2"><IoMdCall /><div>{item?.address?.mobileno}</div></div>
+          <div className="flex flex-row justify-start items-center gap-2"><MdOutlineEmail /><div>{item?.address?.emailid}</div></div>
+        </div>
+      </td>
+      <td className="px-6 py-4 text-gray-400">{formatDateTime(item.createdAt)}</td>
+      <td className="px-6 py-4 text-black relative group">
+        {item?.address?.address} ({item?.address?.mobileno})
+        
+        {/* Tooltip */}
+        <div className="absolute hidden z-50 group-hover:block bg-green-700 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
+          {item?.address?.address}, {item?.address?.landmark}, {item?.address?.city}, , Pincode - {item?.address?.pincode}
+        </div>
+      </td>
+      <td className="px-6 py-4 font-semibold text-green-800">{item.totalprice}.00/-</td>
+     
+      <td className="px-6 py-4 text-center">
+        <span>
+          {item.status === "Accepted" ? (
+            <div className="text-yellow-400">Accepted</div>
+          ) : (
+            <div className="text-red-500">Pending</div>
+          )}
+        </span>
+      </td>
+     
+    </tr>
+  ))}
+</tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
+export default StaffManagement;

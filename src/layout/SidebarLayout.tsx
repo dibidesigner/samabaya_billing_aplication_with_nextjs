@@ -61,6 +61,10 @@ const SidebarLayout = () => {
           <Link to="/dashboard/products" className={`p-2 rounded ${activeClass('/products')} flex flex-row justify-start items-center gap-2`}>
             <TbReportSearch /><div>Analytics Reports</div>
           </Link>
+
+          <Link to="/dashboard/staffmanagement" className={`p-2 rounded ${activeClass('/products')} flex flex-row justify-start items-center gap-2`}>
+            <TbReportSearch /><div>Staff Management</div>
+          </Link>
           <Link to="/dashboard/products" className={`p-2 rounded ${activeClass('/products')} flex flex-row justify-start items-center gap-2`}>
             <CiBag1 /><div>Products</div>
           </Link>
@@ -85,7 +89,7 @@ const SidebarLayout = () => {
         <header className="w-full  flex flex-row justify-between items-center mb-4 pr-5 pl-3 text-white py-2 bg-gradient-to-br from-[#1C352D] to-[#1C352D]">
             <div>Dashboard</div>
             <div className='flex flex-row justify-center items-center gap-4'>
-               <h1 className="text-sm font-semibold">Welcome, {logedadminuser?.token?.fullname} </h1>
+               <h1 className="text-sm font-semibold flex flex-row justify-center items-center"><span className='text-xs flex flex-row justify-center items-center'><img src={logedadminuser?.token?.profileImage} className='w-5 h-5 rounded-full overflow-hidden bg-white mr-2' alt='User Profile image' />Welcome,</span> <span className='text-[#D6D85D]'>{logedadminuser?.token?.fullname} </span></h1>
                <div className='text-red-600 hover:text-red-800 duration-500 transition-colors cursor-pointer p-1 rounded-full bg-white' title='Logout' onClick={logoutFunction} ><LuPower /></div>
             </div>
             

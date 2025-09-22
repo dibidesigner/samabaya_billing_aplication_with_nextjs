@@ -3,10 +3,9 @@ import products from "../assets/images/products.png";
 import group from "../assets/images/group.png";
 import Orderslist from "../pages/Orderslist";
 import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { fetchDashboardData } from "../redux/dashboardslice/dashboardSlice";
 import { useNavigate, Link } from "react-router-dom";
-import { tokenSliceapicall } from "../redux/tokenSlice";
 
 function Dashboard() {
   const dispatch = useDispatch();
@@ -16,29 +15,7 @@ function Dashboard() {
   const [dbdata, setDbdata] = useState<any>({});
   const [loading, setLoading] = useState<boolean>(true);
 
-  // Redirect if user not logged in
-  // useEffect(() => {
-  //   const user = localStorage.getItem("user");
-  //   if (!user) {
-  //     navigate("/");
-  //   }
-  // }, [navigate]);
-
-  // // Set user from localStorage
-  // useEffect(() => {
-  //   const user = localStorage.getItem("user");
-  //   if (user) {
-  //     try {
-  //       setlogeduser(JSON.parse(user));
-  //     } catch (error) {
-  //       console.error("Invalid user data in localStorage");
-  //       navigate("/");
-  //     }
-  //   }
-  // }, [navigate]);
-
-  // Fetch dashboard data
-
+  
   
 
 

@@ -123,9 +123,10 @@ const ProductTable = () => {
                 <HiMiniMagnifyingGlass />
               </div>
         </div>
-        <div className='flex flex-row jus items-center gap-5'>
-            <Link to="/dashboard/categorylist" className='px-7 py-2 inline-flex justify-center items-center text-green-600 rounded-sm cursor-pointer'><LuPlus /> Product Category & Weight Unit</Link>
-            <Link to="/dashboard/addproduct" className='px-7 py-2 inline-flex justify-center items-center text-green-600 rounded-sm cursor-pointer'><LuPlus /> Add Product</Link>
+        <div className='flex flex-row jus items-center gap-2'>
+            <Link to="/dashboard/categorylist" className='px-4 py-2 inline-flex justify-center items-center text-green-600 rounded-sm cursor-pointer gap-2'><LuPlus /> Product Category & Weight Unit</Link>
+            <Link to="/dashboard/addproduct" className='px-4 py-2 inline-flex justify-center items-center text-green-600 rounded-sm cursor-pointer gap-2'><LuPlus /> Update Stock</Link>
+            <Link to="/dashboard/addproduct" className='px-4 py-2 inline-flex justify-center items-center text-green-600 rounded-sm cursor-pointer gap-2'><LuPlus /> Add New Product</Link>
         </div>
          
         
@@ -167,7 +168,7 @@ const ProductTable = () => {
                 </td>
                 <td className="px-6 py-4 text-center">
                   <div className="flex items-center justify-center gap-5">
-                    <a href="#" className="text-blue-600 hover:underline">Edit</a>
+                    <a href="#" className={`${item.stock < 10 ? "text-white" : "text-blue-600"} hover:underline`}>Edit</a>
                     <div
                       className={`${item.stock < 10 ? "text-white" : "text-red-600" } hover:underline cursor-pointer`}
                       onClick={() => deleteOption(item._id)}

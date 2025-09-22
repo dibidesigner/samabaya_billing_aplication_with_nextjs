@@ -13,6 +13,7 @@ import { ToastContainer } from 'react-toastify';
 import AddOrders from "./pages/orders/AddOrders"
 import ItemDetails from './pages/ItemDetails';
 import ProductCategory from "./pages/ProductCategory"
+import StaffManagement from './pages/StaffManagement';
 
 
 
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="user" element={<Users />} />
           <Route path="addproduct" element={<AddProduct />} />
           <Route path="addorders" element={<AddOrders />} />
+          <Route path="staffmanagement" element={<StaffManagement />} />
           <Route path="itemdetails/:itemid" element={<ItemDetails />} />
 
         </Route>

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { useDispatch } from 'react-redux';
+import React, { useState,useEffect } from 'react';
+import { useDispatch,useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { loginUser } from '../redux/auth/authSlice'; // Update path if needed
+import { tokenSliceapicall } from '../redux/tokenSlice';
 
 const Login = () => {
   const dispatch = useDispatch();
@@ -12,6 +13,24 @@ const Login = () => {
   const [emailOrMobile, setEmailOrMobile] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+
+
+  useEffect(() => {
+      const checkToken = async () => {
+        await dispatch(tokenSliceapicall());
+        setLoading(false);
+      };
+      checkToken();
+    }, [dispatch]);
+
+  const tokendata = useSelector((state) => state.tokenSlice); 
+  const isActive = tokendata?.token?.active;  
+
+  useEffect(()=>{
+      if(isActive){
+        navigate('/dashboard');
+      }
+  },[tokendata])
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();

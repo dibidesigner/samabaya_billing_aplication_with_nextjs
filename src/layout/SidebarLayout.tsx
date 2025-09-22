@@ -8,20 +8,24 @@ import { BiSolidShoppingBags } from "react-icons/bi";
 import { LuUsers } from "react-icons/lu";
 import { MdOutlineCategory } from "react-icons/md";
 import { IoSettingsOutline } from "react-icons/io5";
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from "react-redux";
+import { tokenSliceapicall } from '../redux/tokenSlice';
+import { LuPower } from "react-icons/lu";
+
 
 
 
 const SidebarLayout = () => {
 
   
-
+  const dispatch = useDispatch()
   const { pathname } = useLocation();
 
   const navigate = useNavigate()
 
   const logoutFunction=async()=>{
-     const res = await axiosInstance.post("/authentication/logout")
-     console.log(res.data)
+     await axiosInstance.post("/authentication/logout")
      navigate("/")
   }
   
@@ -29,6 +33,13 @@ const SidebarLayout = () => {
     pathname === path
       ? 'bg-blue-600 text-white'
       : 'hover:text-green-500 text-white';
+
+
+  useEffect(()=>{
+         dispatch(tokenSliceapicall())
+    },[])
+  
+  const logedadminuser = useSelector((state)=>state.tokenSlice)    
 
 
   
@@ -66,14 +77,20 @@ const SidebarLayout = () => {
             <IoSettingsOutline /><div>Settings</div>
           </Link>
 
-          <div onClick={logoutFunction} className='px-10 py-2 bg-red-700 rounded-sm text-white cursor-pointer'>
-             log out
-          </div>
         </nav>
       </aside>
 
       {/* Main content */}
       <main className="flex-1 p-4 overflow-y-auto bg-gray-50">
+        <header className="w-full  flex flex-row justify-between items-center mb-4 pr-5 pl-3 text-white py-2 bg-gradient-to-br from-[#1C352D] to-[#1C352D]">
+            <div>Dashboard</div>
+            <div className='flex flex-row justify-center items-center gap-4'>
+               <h1 className="text-sm font-semibold">Welcome, {logedadminuser?.token?.fullname} </h1>
+               <div className='text-red-600 hover:text-red-800 duration-500 transition-colors cursor-pointer p-1 rounded-full bg-white' title='Logout' onClick={logoutFunction} ><LuPower /></div>
+            </div>
+            
+        </header>
+
         <Outlet />
       </main>
     </div>

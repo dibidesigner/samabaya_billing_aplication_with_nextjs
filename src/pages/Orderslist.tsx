@@ -43,7 +43,6 @@ function Orderslist() {
   function formatDateTime(isoString:any) {
   const date = new Date(isoString);
 
-  console.log(newOrderList)
   
  
   

@@ -8,6 +8,7 @@ import userList from "./auth/userList"
 import orderlistReducer from "./product/orderhistory"
 import categoryslice from "./product/productCategorySlice"
 import weightunit from "../redux/product/weightunitSlice"
+import tokenSlice from "../redux/tokenSlice"
 
 export const store = configureStore({
   reducer: {
@@ -18,7 +19,8 @@ export const store = configureStore({
     userList:userList,
     orderlistReducer,
     productcategory:categoryslice,
-    weightunit:weightunit
+    weightunit:weightunit,
+    tokenSlice
   },
 })
 

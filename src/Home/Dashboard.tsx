@@ -3,10 +3,10 @@ import products from "../assets/images/products.png";
 import group from "../assets/images/group.png";
 import Orderslist from "../pages/Orderslist";
 import { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { fetchDashboardData } from "../redux/dashboardslice/dashboardSlice";
 import { useNavigate, Link } from "react-router-dom";
-import ApexChart from "./OrderChart";
+import { tokenSliceapicall } from "../redux/tokenSlice";
 
 function Dashboard() {
   const dispatch = useDispatch();
@@ -17,27 +17,32 @@ function Dashboard() {
   const [loading, setLoading] = useState<boolean>(true);
 
   // Redirect if user not logged in
-  useEffect(() => {
-    const user = localStorage.getItem("user");
-    if (!user) {
-      navigate("/");
-    }
-  }, [navigate]);
+  // useEffect(() => {
+  //   const user = localStorage.getItem("user");
+  //   if (!user) {
+  //     navigate("/");
+  //   }
+  // }, [navigate]);
 
-  // Set user from localStorage
-  useEffect(() => {
-    const user = localStorage.getItem("user");
-    if (user) {
-      try {
-        setlogeduser(JSON.parse(user));
-      } catch (error) {
-        console.error("Invalid user data in localStorage");
-        navigate("/");
-      }
-    }
-  }, [navigate]);
+  // // Set user from localStorage
+  // useEffect(() => {
+  //   const user = localStorage.getItem("user");
+  //   if (user) {
+  //     try {
+  //       setlogeduser(JSON.parse(user));
+  //     } catch (error) {
+  //       console.error("Invalid user data in localStorage");
+  //       navigate("/");
+  //     }
+  //   }
+  // }, [navigate]);
 
   // Fetch dashboard data
+
+  
+
+
+
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
@@ -62,11 +67,7 @@ function Dashboard() {
 
   return (
     <div className="w-full flex flex-col justify-start items-center px-4">
-      <header className="w-full flex justify-between items-center mb-4">
-        <div>Dashboard</div>
-        <h1 className="text-sm font-semibold">Welcome, {logeduser?.email} </h1>
-      </header>
-
+      
       <div className="w-full grid grid-cols-12 xl:grid-cols-5 gap-4">
         {/* Left Grid: Cards */}
         <div className="col-span-12 grid grid-cols-12 gap-4 ">

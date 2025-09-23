@@ -94,10 +94,10 @@ function Orderslist() {
       key={item._id}
       className="bg-white border-b hover:bg-green-100 border-gray-300"
     >
-      <td className="w-4 p-4">{index + 1}</td>
+      <td className="w-4 2xl:py-4 lg:py-1">{index + 1}</td>
       <th
         scope="row"
-        className="px-6 py-4 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300 relative group"
+        className="px-6 2xl:py-4 lg:py-1 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300 relative group"
         onClick={() => itemDetails(item?._id)}
       >
         {!item?.orderid ? item?.productId?._id : item?.orderid}<span className="text-sm text-orange-700 ml-2">({item?.products.length})</span>
@@ -112,7 +112,7 @@ function Orderslist() {
           }
         </div>
       </th>
-      <td className="px-6 py-4 text-black relative group">
+      <td className="px-6 2xl:py-4 lg:py-1 text-black relative group">
         {item?.address?.fullname}
         
          {/* Tooltip */}
@@ -121,8 +121,8 @@ function Orderslist() {
           <div className="flex flex-row justify-start items-center gap-2"><MdOutlineEmail /><div>{item?.address?.emailid}</div></div>
         </div>
       </td>
-      <td className="px-6 py-4 text-gray-400">{formatDateTime(item.createdAt)}</td>
-      <td className="px-6 py-4 text-black relative group">
+      <td className="px-6 2xl:py-4 lg:py-1 text-gray-400">{formatDateTime(item.createdAt)}</td>
+      <td className="px-6 2xl:py-4 lg:py-1 text-black relative group">
         {item?.address?.address} ({item?.address?.mobileno})
         
         {/* Tooltip */}
@@ -130,9 +130,9 @@ function Orderslist() {
           {item?.address?.address}, {item?.address?.landmark}, {item?.address?.city}, , Pincode - {item?.address?.pincode}
         </div>
       </td>
-      <td className="px-6 py-4 font-semibold text-green-800">{item.totalprice}.00/-</td>
+      <td className="px-6 2xl:py-4 lg:py-1 font-semibold text-green-800">{item.totalprice}.00/-</td>
      
-      <td className="px-6 py-4 text-center">
+      <td className="px-6 2xl:py-4 lg:py-1 text-center">
         <span>
           {item.status === "Accepted" ? (
             <div className="text-yellow-400">Accepted</div>

@@ -14,6 +14,7 @@ import AddOrders from "./pages/orders/AddOrders"
 import ItemDetails from './pages/ItemDetails';
 import ProductCategory from "./pages/ProductCategory"
 import StaffManagement from './pages/StaffManagement';
+import Analytics from './Carts/Analytics';
 
 
 
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="user" element={<Users />} />
           <Route path="addproduct" element={<AddProduct />} />
           <Route path="addorders" element={<AddOrders />} />
+          <Route path="reports" element={<Analytics/>} />
           <Route path="staffmanagement" element={<StaffManagement />} />
           <Route path="itemdetails/:itemid" element={<ItemDetails />} />
 

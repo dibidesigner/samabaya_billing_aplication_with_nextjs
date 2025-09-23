@@ -58,7 +58,7 @@ const SidebarLayout = () => {
             <BiSolidDashboard /><div className='2xl:block hidden'>Dashboard</div>
           </Link>
 
-          <Link to="/dashboard/products" className={`p-2 rounded ${activeClass('/products')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
+          <Link to="/dashboard/reports" className={`p-2 rounded ${activeClass('/products')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
             <TbReportSearch /><div className='2xl:block hidden'>Analytics Reports</div>
           </Link>
 

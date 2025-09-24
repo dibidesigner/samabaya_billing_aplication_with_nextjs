@@ -9,6 +9,8 @@ import orderlistReducer from "./product/orderhistory"
 import categoryslice from "./product/productCategorySlice"
 import weightunit from "../redux/product/weightunitSlice"
 import tokenSlice from "../redux/tokenSlice"
+import stafflistSlice from "../redux/stafflist/staffListSlice"
+import websitesalesreport from "../redux/charts/websiteSalesReportSlice"
 
 export const store = configureStore({
   reducer: {
@@ -20,7 +22,9 @@ export const store = configureStore({
     orderlistReducer,
     productcategory:categoryslice,
     weightunit:weightunit,
-    tokenSlice
+    tokenSlice,
+    stafflistSlice,
+    websitesalesreport
   },
 })
 

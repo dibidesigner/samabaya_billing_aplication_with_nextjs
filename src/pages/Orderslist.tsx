@@ -5,12 +5,15 @@ import { Link, useNavigate } from "react-router-dom";
 import axiosInstance from "../redux/api/apiUrl";
 import { IoMdCall } from "react-icons/io";
 import { MdOutlineEmail } from "react-icons/md";
+import { staffListFetch } from "../redux/stafflist/staffListSlice";
 
 function Orderslist() {
   const dispatch = useDispatch();
   const navigate = useNavigate()
 
   const [newOrderList, setNewOrderList] = useState([]);
+
+  const [dutyStaff,setDutyStaff]=  useState([])
 
   // Fetch order history on component mount
   useEffect(() => {
@@ -31,14 +34,20 @@ function Orderslist() {
      navigate(`/dashboard/itemdetails/${itemid}`)
   }
 
-  // const orderAccept = async (itemid:any) => {
-  //   try {
-  //     await axiosInstance.post("/order/orderaccept", { itemid });
-  //     dispatch(orderhistory());
-  //   } catch (error) {
-  //     console.error('Failed to accept order:', error);
-  //   }
-  // };
+  useEffect(()=>{
+    dispatch(staffListFetch())
+  },[])
+
+  const {staff} = useSelector((state)=>state.stafflistSlice)
+ useEffect(() => {
+  if (staff && staff.length > 0) {
+    const allStaffOffDuty = staff.filter((s) => s.duty == "");
+    setDutyStaff(allStaffOffDuty);
+  }
+}, [staff]);
+
+console.log(dutyStaff)
+
 
   function formatDateTime(isoString:any) {
   const date = new Date(isoString);
@@ -84,6 +93,7 @@ function Orderslist() {
               <th className="px-6 py-3">Delivery Address</th>
               <th className="px-6 py-3">Price</th>
               <th className="px-6 py-3 pl-10">Delivery Status</th>
+              <th className="px-6 py-3 pl-10">Delivery Staff</th>
               
             </tr>
           </thead>
@@ -140,6 +150,17 @@ function Orderslist() {
             <div className="text-red-500">Pending</div>
           )}
         </span>
+      </td>
+      <td className="px-6 2xl:py-4 lg:py-1 text-center text-black">
+        <select>
+          {
+           dutyStaff.map((item,index)=>(
+              <option key={index}>{item?.fullname}</option>
+            ))
+          }
+          
+          
+        </select>
       </td>
      
     </tr>

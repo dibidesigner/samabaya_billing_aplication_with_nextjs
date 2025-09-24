@@ -5,6 +5,8 @@ import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { loginUser } from '../redux/auth/authSlice'; // Update path if needed
 import { tokenSliceapicall } from '../redux/tokenSlice';
+import { MdOutlineEmail } from "react-icons/md";
+import { CiLock } from "react-icons/ci";
 
 const Login = () => {
   const dispatch = useDispatch();
@@ -83,26 +85,33 @@ const Login = () => {
           <label className="block text-sm font-medium text-gray-600 mb-1">
             Email or Mobile
           </label>
-          <input
-            type="text"
-            value={emailOrMobile}
-            onChange={(e) => setEmailOrMobile(e.target.value)}
-            className="w-full px-3 py-2 border rounded"
-            placeholder="Enter email or mobile"
-          />
+          <div  className="w-full px-3 py-2 border rounded relative">
+                <input
+                type="text"
+                value={emailOrMobile}
+                onChange={(e) => setEmailOrMobile(e.target.value)}
+                className="w-full pl-7 focus:outline-none"
+                placeholder="Enter email or mobile"
+              />
+            <div className='absolute -translate-y-1/2 top-1/2 left-4'><MdOutlineEmail /></div>
+          </div>
+         
         </div>
 
         <div className="mb-4">
           <label className="block text-sm font-medium text-gray-600 mb-1">
             Password
           </label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-3 py-2 border rounded"
-            placeholder="Enter password"
-          />
+          <div  className="w-full px-3 py-2 border rounded relative">
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full pl-7 focus:outline-none"
+              placeholder="Enter password"
+            />
+            <div className='absolute -translate-y-1/2 top-1/2 left-3'><CiLock size={20}/></div>
+          </div>
         </div>
 
         <button

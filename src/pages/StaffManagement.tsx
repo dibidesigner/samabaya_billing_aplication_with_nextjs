@@ -53,6 +53,27 @@ function StaffManagement() {
   );
 
 
+  function formatDateTime(isoString:any) {
+  const date = new Date(isoString);
+
+  
+ 
+  
+  const options = {
+    year: "numeric",
+    month: "short",   // e.g. Sep
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  };
+
+  return date.toLocaleString("en-US", options);
+}
+
+
+
+
   return (
     <>
       <div className="w-full pt-1 pb-2 flex flex-row justify-between items-center font-bold mt-3 relative">
@@ -100,7 +121,7 @@ function StaffManagement() {
                   <td className="px-6 py-4 text-black">{staff.fullname}</td>
                   <td className="px-6 py-4 text-black">{staff.gender}</td>
                   <td className="px-6 py-4 text-gray-400">
-                   {staff.createdAt}
+                   {formatDateTime(staff.createdAt)}
                   </td>
                   <td className="px-6 py-4">+91 {staff.mobile}</td>
                   

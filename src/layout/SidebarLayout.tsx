@@ -11,7 +11,8 @@ import { IoSettingsOutline } from "react-icons/io5";
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from "react-redux";
 import { tokenSliceapicall } from '../redux/tokenSlice';
-import { LuPower } from "react-icons/lu";
+import HeaderLine from '../pages/HeaderLine';
+
 
 
 
@@ -51,7 +52,9 @@ const SidebarLayout = () => {
       <aside className="2xl:w-72 lg:w-20  bg-gradient-to-br from-[#1C352D] to-[#1C352D] border-r  shadow-sm lg:block hidden">
         <div className="text-2xl font-bold p-4 border-b border-[#3A6F43] text-white relative">
           <Link to="/dashboard" className='2xl:block hidden'><img src={imageObj.logo} className='w-auto h-20' alt='Logo'/><span className='text-lg'>Samabaya Smart Bazar</span></Link>
-          <div className='absolute top-5 2xl:right-5 right-1 text-sm font-normal  px-7 py-1 bg-green-900 rounded-full cursor-pointer hover:shadow-md shadow-green-700 transition-all duration-500'>Sales</div>
+          <a href="/billingmodule" 
+  target="_blank" 
+  rel="noopener noreferrer" className='absolute top-5 2xl:right-5 right-1 text-sm font-normal  px-7 py-1 bg-green-900 rounded-full cursor-pointer hover:shadow-md shadow-green-700 transition-all duration-500'>Sales</a>
         </div>
         <nav className="flex flex-col gap-2 p-4">
           <Link to="/dashboard" className={`p-2 rounded text-white ${activeClass('/')} flex flex-row justify-start items-center 2xl:mt-0 lg:mt-4 gap-2 2xl:text-base lg:text-2xl`}>
@@ -86,14 +89,7 @@ const SidebarLayout = () => {
 
       {/* Main content */}
       <main className="flex-1 p-4 overflow-y-auto bg-gray-50">
-        <header className="w-full  flex flex-row justify-between items-center mb-4 pr-5 pl-3 text-white py-2 bg-gradient-to-br from-[#1C352D] to-[#1C352D]">
-            <div>Dashboard</div>
-            <div className='flex flex-row justify-center items-center gap-4'>
-               <h1 className="text-sm font-semibold flex flex-row justify-center items-center"><span className='text-xs flex flex-row justify-center items-center'><img src={logedadminuser?.token?.profileImage} className='w-5 h-5 rounded-full overflow-hidden bg-white mr-2' alt='User Profile image' />Welcome,</span> <span className='text-[#D6D85D]'>{logedadminuser?.token?.fullname} </span></h1>
-               <div className='text-red-600 hover:text-red-800 duration-500 transition-colors cursor-pointer p-1 rounded-full bg-white' title='Logout' onClick={logoutFunction} ><LuPower /></div>
-            </div>
-            
-        </header>
+        <HeaderLine />
 
         <Outlet />
       </main>

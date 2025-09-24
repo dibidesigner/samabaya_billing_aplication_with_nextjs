@@ -3,9 +3,10 @@ import products from "../assets/images/products.png";
 import group from "../assets/images/group.png";
 import Orderslist from "../pages/Orderslist";
 import { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { fetchDashboardData } from "../redux/dashboardslice/dashboardSlice";
 import { useNavigate, Link } from "react-router-dom";
+import { staffListFetch } from "../redux/stafflist/staffListSlice";
 
 function Dashboard() {
   const dispatch = useDispatch();
@@ -15,7 +16,12 @@ function Dashboard() {
   const [dbdata, setDbdata] = useState<any>({});
   const [loading, setLoading] = useState<boolean>(true);
 
-  
+  const {staff} = useSelector((state)=>state.stafflistSlice)
+
+  useEffect(()=>{
+   dispatch(staffListFetch())
+  },[staff])
+
   
 
 
@@ -49,7 +55,7 @@ function Dashboard() {
         {/* Left Grid: Cards */}
         <div className="col-span-12 grid grid-cols-12 gap-4 ">
           {/* Card 1 */}
-          <div className="col-span-4 bg-[#E3F9E7] h-[100px] rounded shadow grid grid-cols-3 px-6">
+          <div className="col-span-3 bg-[#E3F9E7] h-[100px] rounded shadow grid grid-cols-3 px-6">
             <div className="col-span-1 flex justify-center items-center">
               <img src={ordericon} className="size-16" />
             </div>
@@ -60,7 +66,7 @@ function Dashboard() {
           </div>
 
           {/* Card 2 */}
-          <Link to="/dashboard/products"  className="bg-[#F9F9E3] col-span-4 h-[100px] rounded shadow grid grid-cols-3 px-6">
+          <Link to="/dashboard/products"  className="bg-[#F9F9E3] col-span-3 h-[100px] rounded shadow grid grid-cols-3 px-6">
             <div className="col-span-1 flex justify-center items-center">
               <img src={products} className="size-16" />
             </div>
@@ -71,13 +77,23 @@ function Dashboard() {
           </Link>
 
           {/* Card 3 */}
-          <Link to="/dashboard/user" className="bg-[#E3F7F9] col-span-4 h-[100px] rounded shadow grid grid-cols-3 px-6">
+          <Link to="/dashboard/user" className="bg-[#E3F7F9] col-span-3 h-[100px] rounded shadow grid grid-cols-3 px-6">
             <div className="col-span-1 flex justify-center items-center">
               <img src={group} className="size-16" />
             </div>
             <div className="col-span-2 flex flex-col justify-center items-center">
               <div className="text-sm">Total Users</div>
               <div className="text-3xl">{dbdata?.totalUsers || 0}</div>
+            </div>
+          </Link>
+
+          <Link to="/dashboard/user" className="bg-[#E3F7F9] col-span-3 h-[100px] rounded shadow grid grid-cols-3 px-6">
+            <div className="col-span-1 flex justify-center items-center">
+              <img src={group} className="size-16" />
+            </div>
+            <div className="col-span-2 flex flex-col justify-center items-center">
+              <div className="text-sm">Total Staff</div>
+              <div className="text-3xl">{staff?.length || 0}</div>
             </div>
           </Link>
 

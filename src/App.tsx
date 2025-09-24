@@ -15,6 +15,7 @@ import ItemDetails from './pages/ItemDetails';
 import ProductCategory from "./pages/ProductCategory"
 import StaffManagement from './pages/StaffManagement';
 import Analytics from './Carts/Analytics';
+import BillingBase from './BillingModule/BillingBase';
 
 
 
@@ -27,19 +28,19 @@ export default function App() {
 
       {/* Protected Routes */}
       <Route element={<PrivateRoute />}>
+        <Route path="billingmodule" element={<BillingBase />} />
         <Route path="/dashboard" element={<SidebarLayout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="products" element={<Products />} />
-          <Route path="categorylist" element={<ProductCategory />} />
-          <Route path="setting" element={<Setting />} />
-          <Route path="orders" element={<Orders />} />
-          <Route path="user" element={<Users />} />
-          <Route path="addproduct" element={<AddProduct />} />
-          <Route path="addorders" element={<AddOrders />} />
-          <Route path="reports" element={<Analytics/>} />
-          <Route path="staffmanagement" element={<StaffManagement />} />
-          <Route path="itemdetails/:itemid" element={<ItemDetails />} />
-
+            <Route index element={<Dashboard />} />
+            <Route path="products" element={<Products />} />
+            <Route path="categorylist" element={<ProductCategory />} />
+            <Route path="setting" element={<Setting />} />
+            <Route path="orders" element={<Orders />} />
+            <Route path="user" element={<Users />} />
+            <Route path="addproduct" element={<AddProduct />} />
+            <Route path="addorders" element={<AddOrders />} />
+            <Route path="reports" element={<Analytics/>} />
+            <Route path="staffmanagement" element={<StaffManagement />} />
+            <Route path="itemdetails/:itemid" element={<ItemDetails />} />
         </Route>
       </Route>
     </Routes></>

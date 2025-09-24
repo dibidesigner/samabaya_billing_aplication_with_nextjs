@@ -46,7 +46,7 @@ function Orderslist() {
   }
 }, [staff]);
 
-console.log(dutyStaff)
+
 
 
   function formatDateTime(isoString:any) {

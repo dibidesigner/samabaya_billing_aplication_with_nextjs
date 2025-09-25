@@ -16,7 +16,7 @@ export default function BillingBase(){
             <div className="flex flex-row justify-center items-center gap-2">
              <div>Mobile No :</div>
              <div>
-                <input type="text" placeholder="Enter Customer Name"  className="w-56 h-6 focus:outline-none pl-4 placeholder:text-xs bg-white text-black"/>
+                <input type="text" placeholder="Enter mobile no"  className="w-56 h-6 focus:outline-none pl-4 placeholder:text-xs bg-white text-black"/>
              </div>
            </div>
 
@@ -44,12 +44,60 @@ export default function BillingBase(){
 
           </div>
           <div className="w-full grid grid-cols-12 h-[80%] p-1">
-            <div className="col-span-10 h-full border bg-white border-gray-200">
+            <div className="2xl:col-span-10 lg:col-span-9 h-full border bg-white border-gray-200">
+
+
+              <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+                        <thead className="w-full text-xs text-white uppercase  bg-gradient-to-r from-[#064232] to-[#0a6f52]">
+                          <tr className="text-xs">
+                            <th scope="col" className="p-4">#</th>
+                            <th className="px-6 py-3">Product Id</th>
+                            <th className="px-6 py-3">Product Name</th>
+                            <th className="px-6 py-3">Stock</th>
+                            <th className="px-6 py-3">Product Price(₹)</th>
+                            <th className="px-6 py-3">Quantity</th>
+                            <th className="px-6 py-3">Bill Price</th>
+                           
+                            
+                          </tr>
+                        </thead>
+              
+                        <tbody className="w-full py-4 overflow-hidden overflow-y-auto">
+               
+                  <tr
+                    className="bg-white border-b h-12 hover:bg-green-100 border-gray-300"
+                  >
+                    <td className="w-4 2xl:py-4 lg:py-1">1</td>
+                    <th
+                      scope="row"
+                      className="px-6 2xl:py-4 lg:py-1 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300 relative group"
+                      
+                    >
+                    ORD-132
+                    </th>
+                    <td className="px-6 2xl:py-4 lg:py-1 text-black relative group">
+                      Besan
+                    </td>
+                    <td className="px-6 2xl:py-4 lg:py-1 text-gray-400">iuhujb</td>
+                    <td className="px-6 2xl:py-4 lg:py-1 text-black relative group">
+                      <div>dspkf</div>
+                    
+                    </td>
+                    <td className="px-6 2xl:py-4 lg:py-1 font-semibold text-green-800">345.00/-</td>
+                    <td className="px-6 2xl:py-4 lg:py-1 font-semibold text-green-800">345.00/-</td>
+
+                   
+                   
+                   
+                  </tr>
+               
+              </tbody>
+                      </table>
 
             </div>
-            <div className="col-span-2 h-full bg-[#F9F5F0] flex flex-col justify-start items-center">
-              <div className="mt-2">Product Details</div>
-              <div className="w-[90%] h-[300px] bg-yellow-500">
+            <div className="2xl:col-span-2 lg:col-span-3 h-full bg-[#F9F5F0] flex flex-col justify-start items-center">
+              <div className="mt-2 lg:hidden 2xl:block">Product Details</div>
+              <div className="w-[90%] h-[300px] bg-yellow-500 lg:mt-4 2xl:mt-0">
 
               </div>
             </div>

@@ -98,11 +98,11 @@ function Orderslist() {
             </tr>
           </thead>
 
-          <tbody className="w-full h-[600px] overflow-hidden overflow-y-auto">
+          <tbody className="w-full py-4 overflow-hidden overflow-y-auto">
   {(newOrderList || []).map((item, index) => (
     <tr
       key={item._id}
-      className="bg-white border-b hover:bg-green-100 border-gray-300"
+      className="bg-white border-b h-12 hover:bg-green-100 border-gray-300"
     >
       <td className="w-4 2xl:py-4 lg:py-1">{index + 1}</td>
       <th

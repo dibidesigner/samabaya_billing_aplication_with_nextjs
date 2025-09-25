@@ -88,7 +88,7 @@ const SidebarLayout = () => {
       </aside>
 
       {/* Main content */}
-      <main className="flex-1 p-4 overflow-y-auto bg-gray-50">
+      <main className="flex-1 2xl:p-4 lg:p-2  overflow-y-auto bg-gray-50">
         <HeaderLine />
 
         <Outlet />

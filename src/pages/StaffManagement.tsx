@@ -117,7 +117,7 @@ function StaffManagement() {
                   className="bg-white border-b hover:bg-green-100 border-gray-300"
                 >
                   <td className="p-4">{index + 1}</td>
-                  <td className="px-6 py-4">{staff._id}</td>
+                  <td className="px-6 py-4">{staff.username}</td>
                   <td className="px-6 py-4 text-black">{staff.fullname}</td>
                   <td className="px-6 py-4 text-black">{staff.gender}</td>
                   <td className="px-6 py-4 text-gray-400">

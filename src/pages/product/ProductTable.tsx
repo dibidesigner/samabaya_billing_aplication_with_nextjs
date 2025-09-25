@@ -150,7 +150,7 @@ const ProductTable = () => {
         <tbody className='w-full'>
           {filteredData.length > 0 ? (
             filteredData.map((item, index) => (
-              <tr key={item._id} className={` border-b border-gray-200  ${item.stock < 10 ? "bg-red-600 text-white" : "bg-white hover:bg-gray-50 text-black" }`}>
+              <tr key={item._id} className={` border-b border-gray-200 text-black  ${item.stock < 10 ? "bg-red-100 " : "bg-white hover:bg-gray-50 " }`}>
                 <td className="w-4 p-4">{index + 1}</td>
                 <td className="px-6 py-4 text-center">
                   <img src={item.imageBase641} alt="product" className="w-24 h-auto mx-auto" />
@@ -168,9 +168,9 @@ const ProductTable = () => {
                 </td>
                 <td className="px-6 py-4 text-center">
                   <div className="flex items-center justify-center gap-5">
-                    <a href="#" className={`${item.stock < 10 ? "text-white" : "text-blue-600"} hover:underline`}>Edit</a>
+                    <a href="#" className={`text-blue-600 hover:underline`}>Edit</a>
                     <div
-                      className={`${item.stock < 10 ? "text-white" : "text-red-600" } hover:underline cursor-pointer`}
+                      className={`text-red-600 hover:underline cursor-pointer`}
                       onClick={() => deleteOption(item._id)}
                     >
                       <RiDeleteBin6Line size={17} />

@@ -48,7 +48,7 @@ function StaffManagement() {
   }, [dispatch]);
 
   // Get staff list state from Redux
-  const { staff = [], loading, error } = useSelector(
+  const { stafflist = [], loading, error } = useSelector(
     (state) => state.stafflistSlice
   );
 
@@ -104,14 +104,14 @@ function StaffManagement() {
           </thead>
 
           <tbody>
-            {staff?.stafflist?.length === 0 ? (
+            {stafflist?.length === 0 ? (
               <tr>
                 <td  className="w-full text-center py-4 text-gray-400">
                   No staff members found
                 </td>
               </tr>
             ) : (
-              staff?.stafflist?.map((staff:any, index:any) => (
+              stafflist?.map((staff:any, index:any) => (
                 <tr
                   key={staff._id}
                   className="bg-white border-b hover:bg-green-100 border-gray-300"

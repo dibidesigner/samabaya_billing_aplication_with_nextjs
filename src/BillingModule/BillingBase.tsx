@@ -83,7 +83,7 @@ export default function BillingBase(){
 
                  
                   <tr key={index}
-                    className={` border-b h-10 hover:bg-green-100 border-gray-300 ${index % 2 == 0? "bg-[#F9F5F0]" : "bg-[#D9E9CF]"}`}
+                    className={` h-10 hover:bg-green-100  ${index % 2 == 0? "bg-[#F9F5F0]" : "bg-[#D9E9CF]"}`}
                   >
                     <td className="w-4 2xl:py-2 lg:py-1">1</td>
                     <th
@@ -101,7 +101,7 @@ export default function BillingBase(){
                       <div>dspkf</div>
                     
                     </td>
-                    <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">345.00/-</td>
+                    <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">2</td>
                     <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">345.00/-</td>
                     <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">00.00/-</td>
 

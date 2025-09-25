@@ -93,7 +93,7 @@ function Dashboard() {
             </div>
             <div className="col-span-2 flex flex-col justify-center items-center">
               <div className="text-sm">Total Staff</div>
-              <div className="text-3xl">{staff?.length || 0}</div>
+              <div className="text-3xl">{dbdata?.staff || 0}</div>
             </div>
           </Link>
 

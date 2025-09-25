@@ -11,6 +11,8 @@ import weightunit from "../redux/product/weightunitSlice"
 import tokenSlice from "../redux/tokenSlice"
 import stafflistSlice from "../redux/stafflist/staffListSlice"
 import websitesalesreport from "../redux/charts/websiteSalesReportSlice"
+import storedetail from "../redux/websitedataSlice"
+import getStoreDetails from "../redux/websitedataSlice"
 
 export const store = configureStore({
   reducer: {
@@ -24,7 +26,9 @@ export const store = configureStore({
     weightunit:weightunit,
     tokenSlice,
     stafflistSlice,
-    websitesalesreport
+    websitesalesreport,
+    storedetail,
+    getStoreDetails
   },
 })
 

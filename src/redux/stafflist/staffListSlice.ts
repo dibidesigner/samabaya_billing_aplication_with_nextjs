@@ -2,32 +2,32 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axiosInstance from "../api/apiUrl";
 import Apilist from "../api/Apilist";
 
-// Async thunk
+// Async thunk to fetch staff list
 export const staffListFetch = createAsyncThunk(
-  "staff/stafffetch",
+  "staff/fetch",
   async () => {
     const res = await axiosInstance.get(Apilist.staffList);
-    return res.data;
+    return res.data?.stafflist || res.data;
   }
 );
 
 // State type
-interface OrderListState {
-  staff: any[]; // you can replace `any[]` with your actual product/order type
+interface StaffState {
+  stafflist: any[]; // replace `any` with your staff type if possible
   loading: boolean;
   error: string | null;
 }
 
 // Initial state
-const initialState: OrderListState = {
-  staff: [],
+const initialState: StaffState = {
+  stafflist: [],
   loading: false,
-  error: null
+  error: null,
 };
 
 // Slice
-const orderlistSlice = createSlice({
-  name: "orderlist",
+const staffSlice = createSlice({
+  name: "staff",
   initialState,
   reducers: {},
   extraReducers: (builder) => {
@@ -38,13 +38,13 @@ const orderlistSlice = createSlice({
       })
       .addCase(staffListFetch.fulfilled, (state, action) => {
         state.loading = false;
-        state.staff = action.payload;
+        state.stafflist = action.payload;
       })
       .addCase(staffListFetch.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error.message || "Something went wrong";
       });
-  }
+  },
 });
 
-export default orderlistSlice.reducer;
+export default staffSlice.reducer;

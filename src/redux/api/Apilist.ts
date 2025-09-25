@@ -3,7 +3,8 @@
 const Apilist={
     token:"/token",
     staffList:"/stafflist",
-    websitesalereport:"/admin/websitesalesreport"
+    websitesalereport:"/admin/websitesalesreport",
+    asigndelivery:"/order/asigndelivery"
 }
 
 export default Apilist

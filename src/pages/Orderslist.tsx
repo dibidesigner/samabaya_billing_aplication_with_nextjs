@@ -6,6 +6,7 @@ import axiosInstance from "../redux/api/apiUrl";
 import { IoMdCall } from "react-icons/io";
 import { MdOutlineEmail } from "react-icons/md";
 import { staffListFetch } from "../redux/stafflist/staffListSlice";
+import Apilist from "../redux/api/Apilist";
 
 function Orderslist() {
   const dispatch = useDispatch();
@@ -13,11 +14,14 @@ function Orderslist() {
 
   const [newOrderList, setNewOrderList] = useState([]);
 
-  const [dutyStaff,setDutyStaff]=  useState([])
+  const [delivery,setDelivery] = useState(true)
+
+
 
   // Fetch order history on component mount
   useEffect(() => {
     dispatch(orderhistory());
+    dispatch(staffListFetch())
   }, [dispatch]);
 
   // Update local state when Redux store updates
@@ -34,18 +38,25 @@ function Orderslist() {
      navigate(`/dashboard/itemdetails/${itemid}`)
   }
 
-  useEffect(()=>{
-    dispatch(staffListFetch())
-  },[])
 
-  const {staff} = useSelector((state)=>state.stafflistSlice)
- useEffect(() => {
-  if (staff && staff.length > 0) {
-    const allStaffOffDuty = staff.filter((s) => s.duty == "");
-    setDutyStaff(allStaffOffDuty);
+  const {stafflist,loading:staffloading} = useSelector((state)=>state.stafflistSlice)
+
+
+
+  const asingdelivery=async(e,itemid)=>{
+    
+      try {
+        const deliveryagent = e.target.value;
+        const payload={
+           deliveryagent,itemid
+        }
+        await axiosInstance.post(Apilist.asigndelivery,payload)
+        dispatch(orderhistory());
+      } catch (error) {
+         console.log(error)
+      }
+
   }
-}, [staff]);
-
 
 
 
@@ -144,23 +155,45 @@ function Orderslist() {
      
       <td className="px-6 2xl:py-4 lg:py-1 text-center">
         <span>
-          {item.status === "Accepted" ? (
-            <div className="text-yellow-400">Accepted</div>
-          ) : (
-            <div className="text-red-500">Pending</div>
-          )}
+  
+            <div className="text-green-800">{item.status }</div>
+          
         </span>
       </td>
       <td className="px-6 2xl:py-4 lg:py-1 text-center text-black">
-        <select>
-          {
-           dutyStaff.map((item,index)=>(
-              <option key={index}>{item?.fullname}</option>
-            ))
-          }
-          
-          
-        </select>
+        {
+          item.status == "pending" ? 
+        
+         <select
+            onChange={(e) => asingdelivery(e, item._id)}
+            value={item.deliveryby || ""}
+            className="px-2 py-1 rounded cursor-pointer"
+          >
+            {/* If deliveryby exists, show as first option */}
+            {item.deliveryby && (
+              <option value={item.deliveryby} className="text-green-600">{item.deliveryby}</option>
+            )}
+
+            {/* Placeholder if nothing assigned */}
+            {!item.deliveryby && (
+              <option value="" disabled>
+                Select Staff
+              </option>
+            )}
+
+            {/* Render other staff options, skipping current deliveryby */}
+            {stafflist
+              .filter((agent) => agent.fullname !== item.deliveryby)
+              .map((agent, index) => (
+                <option key={index} value={agent.fullname}>
+                  {agent.fullname}
+                </option>
+              ))}
+          </select>
+
+          : item.deliveryby 
+        }            
+       
       </td>
      
     </tr>

@@ -40,7 +40,7 @@ const Users = () => {
   );
 
   return (
-    <div className="overflow-x-auto  sm:rounded-lg relative">
+    <div className="overflow-x-auto   relative">
       
       <div className="flex items-center justify-between flex-column flex-wrap md:flex-row space-y-4 md:space-y-0 py-4 pl-8 bg-gradient-to-r from-[#064232] to-[#0a6f52]">
         <div className="relative">
@@ -51,7 +51,7 @@ const Users = () => {
           </div>
           <input
             type="text"
-            className="block p-2 ps-10 text-sm text-gray-900 border border-gray-300 rounded-lg w-80 bg-white focus:ring-blue-500 focus:border-blue-500 "
+            className="block p-2 ps-10 text-sm text-gray-900 border border-gray-300 w-80 bg-white focus:ring-blue-500 focus:border-blue-500 "
             placeholder="Search users"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -66,7 +66,7 @@ const Users = () => {
         <thead className="text-xs text-white uppercase bg-[#2F5249]  ">
           <tr>
             <th className="px-6 py-3">#</th>
-            <th className="px-6 py-3">Profile Picture</th>
+            <th className="px-6 py-3">Profile</th>
             <th className="px-6 py-3">Name</th>
             <th className="px-6 py-3">Mobile No</th>
             <th className="px-6 py-3">Email Id</th>
@@ -86,7 +86,7 @@ const Users = () => {
                 </td>
                 <th className="flex items-center px-6 py-4 font-medium text-gray-900 whitespace-nowrap">
                   <div className="ps-3">
-                    <div className="text-base font-semibold text-black">{user.fullname}{user.userRole === "admin" && <span className="ml-2 text-xs text-gray-500">Admin</span>}</div>
+                    <div className="text-base font-semibold text-black">{user.fullname}{user?.userRole}</div>
                   </div>
                 </th>
                 <td className="text-black">{user.mobile}</td>

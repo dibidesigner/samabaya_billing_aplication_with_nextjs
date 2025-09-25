@@ -1,4 +1,6 @@
 import HeaderLine from "../pages/HeaderLine"
+import { GoPlus } from "react-icons/go";
+import SearchProduct from "./SearchProduct";
 
 
 export default function BillingBase(){
@@ -38,58 +40,78 @@ export default function BillingBase(){
            <div className="flex flex-row justify-center items-center gap-2">
              <div>Date :</div>
              <div>
-                <div className="font-semibold  text-[#D2C1B6]">30 Sep 2025</div>
+                <div className="font-semibold  text-[#D2C1B6]">30 Sep 2025, 06:19 AM</div>
              </div>
            </div>
 
+          </div>
+          <div className="w-full grid grid-cols-12 py-2">
+            <div className="col-span-10 flex flex-row justify-end items-center">
+              <div className="px-6 py-2 bg-[#FDAAAA] mr-5 text-xs rounded-md text-black cursor-pointer flex flex-row justify-center items-center gap-2">Cancel</div>
+
+              <div className="px-6 py-2 bg-[#4FB7B3] mr-5 text-xs rounded-md text-black cursor-pointer flex flex-row justify-center items-center gap-2">Create New Bill</div>
+
+              <div className="px-6 py-2 bg-[#B6CEB4] text-xs rounded-md text-black cursor-pointer flex flex-row justify-center items-center gap-2"><GoPlus />Add Product</div>
+              <SearchProduct />
+            </div>
+            <div className="col-span-2"></div>
           </div>
           <div className="w-full grid grid-cols-12 h-[80%] p-1">
             <div className="2xl:col-span-10 lg:col-span-9 h-full border bg-white border-gray-200">
 
 
               <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-                        <thead className="w-full text-xs text-white uppercase  bg-gradient-to-r from-[#064232] to-[#0a6f52]">
+                        <thead className="w-full text-xs text-white   bg-gradient-to-r from-[#064232] to-[#0a6f52]">
                           <tr className="text-xs">
-                            <th scope="col" className="p-4">#</th>
-                            <th className="px-6 py-3">Product Id</th>
-                            <th className="px-6 py-3">Product Name</th>
-                            <th className="px-6 py-3">Stock</th>
-                            <th className="px-6 py-3">Product Price(₹)</th>
-                            <th className="px-6 py-3">Quantity</th>
-                            <th className="px-6 py-3">Bill Price</th>
+                            <th scope="col" className="p-2">#</th>
+                            <th className="px-6 py-2">Product Id</th>
+                            <th className="px-6 py-2">Product Name</th>
+                            <th className="px-6 py-2">Stock</th>
+                            <th className="px-6 py-2">Product Price(₹)</th>
+                            <th className="px-6 py-2">Quantity</th>
+                            <th className="px-6 py-2">Bill Price</th>
+                            <th className="px-6 py-2">Discount</th>
                            
                             
                           </tr>
                         </thead>
               
                         <tbody className="w-full py-4 overflow-hidden overflow-y-auto">
-               
-                  <tr
-                    className="bg-white border-b h-12 hover:bg-green-100 border-gray-300"
+                  {
+
+                 [2,32,43,2,32,4322,3,4,3].map((item,index)=>(
+
+                 
+                  <tr key={index}
+                    className={` border-b h-10 hover:bg-green-100 border-gray-300 ${index % 2 == 0? "bg-[#F9F5F0]" : "bg-[#D9E9CF]"}`}
                   >
-                    <td className="w-4 2xl:py-4 lg:py-1">1</td>
+                    <td className="w-4 2xl:py-2 lg:py-1">1</td>
                     <th
                       scope="row"
-                      className="px-6 2xl:py-4 lg:py-1 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300 relative group"
+                      className="px-6 2xl:py-2 lg:py-1 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300 relative group"
                       
                     >
                     ORD-132
                     </th>
-                    <td className="px-6 2xl:py-4 lg:py-1 text-black relative group">
+                    <td className="px-6 2xl:py-2 lg:py-1 text-black relative group">
                       Besan
                     </td>
-                    <td className="px-6 2xl:py-4 lg:py-1 text-gray-400">iuhujb</td>
-                    <td className="px-6 2xl:py-4 lg:py-1 text-black relative group">
+                    <td className="px-6 2xl:py-2 lg:py-1 text-gray-400">iuhujb</td>
+                    <td className="px-6 2xl:py-2 lg:py-1 text-black relative group">
                       <div>dspkf</div>
                     
                     </td>
-                    <td className="px-6 2xl:py-4 lg:py-1 font-semibold text-green-800">345.00/-</td>
-                    <td className="px-6 2xl:py-4 lg:py-1 font-semibold text-green-800">345.00/-</td>
+                    <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">345.00/-</td>
+                    <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">345.00/-</td>
+                    <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">00.00/-</td>
 
                    
                    
                    
                   </tr>
+                  ))
+
+                    }
                
               </tbody>
                       </table>
@@ -105,7 +127,7 @@ export default function BillingBase(){
           
 
           <div className="w-full grid grid-cols-12 mt-3">
-            <div className="col-span-6 flex flex-row justify-end items-center gap-6 text-sm text-white">
+            <div className="col-span-6 flex flex-row justify-end items-center gap-3 text-sm text-white">
               <div className="px-7 py-2 bg-[#064232] rounded-sm cursor-pointer ">Pay Cash</div>
               <div className="px-7 py-2 bg-[#154D71] rounded-sm cursor-pointer">UPI/QR/Payment Request</div>
             </div>

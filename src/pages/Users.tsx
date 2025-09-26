@@ -34,15 +34,19 @@ const Users = () => {
   };
 
   const filteredUsers = userlist.filter(user =>
-    user.fullname?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.mobile?.toLowerCase().includes(searchTerm.toLowerCase())
+    user?.fullname?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    user?.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    user?.mobile?.toLowerCase().includes(searchTerm.toLowerCase())
+    
+
   );
 
+
+
   return (
-    <div className="overflow-x-auto   relative">
+    <div className="w-full  relative">
       
-      <div className="flex items-center justify-between flex-column flex-wrap md:flex-row space-y-4 md:space-y-0 py-4 pl-8 bg-gradient-to-r from-[#064232] to-[#0a6f52]">
+      <div className="w-full flex items-center justify-between flex-column flex-wrap md:flex-row space-y-4 md:space-y-0 py-4 pl-8 bg-gradient-to-r from-[#064232] to-[#0a6f52]">
         <div className="relative">
           <div className="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none">
             <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20">
@@ -86,7 +90,7 @@ const Users = () => {
                 </td>
                 <th className="flex items-center px-6 py-4 font-medium text-gray-900 whitespace-nowrap">
                   <div className="ps-3">
-                    <div className="text-base font-semibold text-black">{user.fullname}{user?.userRole}</div>
+                    <div className="text-base font-semibold text-black">{user.fullname}{"    "}<span className=' text-sm text-gray-500'>({user?.userRole})</span></div>
                   </div>
                 </th>
                 <td className="text-black">{user.mobile}</td>

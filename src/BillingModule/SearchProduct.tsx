@@ -113,7 +113,7 @@ export default function SearchProduct() {
                     item.stock <= 0 ? "text-red-500" : "text-gray-500"
                   }`}
                 >
-                  {item.stock <= 0 ? "Out of Stock" : `Stock: ${item.stock}`}
+                  {item.stock <= 0 ? "Out of Stock" : `${item.stock}`}
                 </span>
               </div>
             ))

@@ -53,7 +53,7 @@ function Dashboard() {
       
       <div className="w-full grid grid-cols-12 xl:grid-cols-5 gap-4">
         {/* Left Grid: Cards */}
-        <div className="col-span-12 grid grid-cols-12 gap-4 ">
+        <div className="col-span-12 grid lg:grid-cols-12 grid-cols-6 lg:gap-4 gap-2 ">
           {/* Card 1 */}
           <div className="col-span-3 bg-[#E3F9E7] h-[100px] rounded shadow grid grid-cols-3 px-6">
             <div className="col-span-1 flex justify-center items-center">

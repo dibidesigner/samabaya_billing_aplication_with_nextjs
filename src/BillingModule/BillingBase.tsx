@@ -1,24 +1,57 @@
-import HeaderLine from "../pages/HeaderLine"
+import React, { useEffect, useRef } from "react";
 import { GoPlus } from "react-icons/go";
 import SearchProduct from "./SearchProduct";
+import { tokenSliceapicall } from "../redux/tokenSlice";
+import { useDispatch,useSelector } from "react-redux";
+
+
 
 
 export default function BillingBase(){
+  const pageRef = useRef<HTMLDivElement>(null);
+  const dispatch = useDispatch()
+
+  useEffect(()=>{
+     if (pageRef.current) {
+      if (pageRef.current.requestFullscreen) {
+        pageRef.current.requestFullscreen();
+      } else if ((pageRef.current as any).webkitRequestFullscreen) { /* Safari */
+        (pageRef.current as any).webkitRequestFullscreen();
+      } else if ((pageRef.current as any).msRequestFullscreen) { /* IE11 */
+        (pageRef.current as any).msRequestFullscreen();
+      }
+    }
+  },[])
+
+
+  
+    useEffect(()=>{
+         dispatch(tokenSliceapicall())
+    },[])
+
+    const logedadminuser = useSelector((state)=>state.tokenSlice)  
+
+
+
+
+
+ 
+
     return(
         <div className="w-full flex flex-col justify-start h-screen items-centers bg-[#F0E4D3]">
-          <HeaderLine />
+         
           <div className="w-full py-2 bg-[#273F4F] text-white flex flex-row justify-start px-3 text-sm gap-10">
             <div className="flex flex-row justify-center items-center gap-3">
               <div>Customer Name :</div>
               <div>
-                  <input type="text" placeholder="Enter Customer Name"  className="w-56 h-6 focus:outline-none pl-4 placeholder:text-xs bg-white text-black rounded-sm"/>
+                  <input type="text" placeholder="Enter Customer Name"  className="w-56 h-7 focus:outline-none pl-4 placeholder:text-xs bg-white text-black rounded-sm"/>
               </div>
             </div>
 
-            <div className="flex flex-row justify-center items-center gap-2">
+            <div className="flex flex-row justify-center items-center gap-2 ">
              <div>Mobile No :</div>
              <div>
-                <input type="text" placeholder="Enter mobile no"  className="w-56 h-6 focus:outline-none pl-4 placeholder:text-xs bg-white text-black"/>
+                <input type="text" placeholder="Enter mobile no"  className="w-56 h-7   focus:outline-none pl-4 placeholder:text-xs bg-white text-black rounded-sm"/>
              </div>
            </div>
 
@@ -41,6 +74,13 @@ export default function BillingBase(){
              <div>Date :</div>
              <div>
                 <div className="font-semibold  text-[#D2C1B6]">30 Sep 2025, 06:19 AM</div>
+             </div>
+           </div>
+
+           <div className="flex flex-row justify-center items-center gap-2">
+             <div>Billing By :</div>
+             <div>
+                <div className="font-semibold  text-[#D2C1B6]">{logedadminuser?.token?.fullname}</div>
              </div>
            </div>
 

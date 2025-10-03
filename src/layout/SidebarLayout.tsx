@@ -72,30 +72,30 @@ const SidebarLayout = () => {
  className='absolute top-5 2xl:right-5 right-1 text-sm font-normal  px-7 py-1 bg-green-900 rounded-full cursor-pointer hover:shadow-md shadow-green-700 transition-all duration-500'>Sales</div>
         </div>
         <nav className="flex flex-col gap-2 p-4">
-          <Link to="/dashboard" className={`p-2 rounded text-white ${activeClass('/')} flex flex-row justify-start items-center 2xl:mt-0 lg:mt-4 gap-2 2xl:text-base lg:text-2xl`}>
+          <Link to="/dashboard" title='Dashboard' className={`p-2 rounded text-white ${activeClass('/')} flex flex-row justify-start items-center 2xl:mt-0 lg:mt-4 gap-2 2xl:text-base lg:text-2xl`}>
             <BiSolidDashboard /><div className='2xl:block hidden'>Dashboard</div>
           </Link>
 
-          <Link to="/dashboard/reports" className={`p-2 rounded ${activeClass('/products')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
+          <Link to="/dashboard/reports" title='Analytics Report' className={`p-2 rounded ${activeClass('/products')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
             <TbReportSearch /><div className='2xl:block hidden'>Analytics Reports</div>
           </Link>
 
-          <Link to="/dashboard/staffmanagement" className={`p-2 rounded ${activeClass('/products')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
+          <Link to="/dashboard/staffmanagement" title='Staff Management' className={`p-2 rounded ${activeClass('/products')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
             <TbReportSearch /><div className='2xl:block hidden'>Staff Management</div>
           </Link>
-          <Link to="/dashboard/products" className={`p-2 rounded ${activeClass('/products')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
+          <Link to="/dashboard/products" title='Products' className={`p-2 rounded ${activeClass('/products')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
             <CiBag1 /><div className='2xl:block hidden'>Products</div>
           </Link>
-          <Link to="/dashboard/orders" className={`p-2 rounded text-white ${activeClass('/orders')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
+          <Link to="/dashboard/orders" title='Orders' className={`p-2 rounded text-white ${activeClass('/orders')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
             <BiSolidShoppingBags /><div className='2xl:block hidden'>Orders</div>
           </Link>
-          <Link to="/dashboard/user" className={`p-2 rounded text-white ${activeClass('/user')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
+          <Link to="/dashboard/user" title='Users' className={`p-2 rounded text-white ${activeClass('/user')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
             <LuUsers /><div className='2xl:block hidden'>Users</div>
           </Link>
-          <Link to="/dashboard/categorylist"  className={`p-2 rounded text-white ${activeClass('/user')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
+          <Link to="/dashboard/categorylist" title='Category & Unit'  className={`p-2 rounded text-white ${activeClass('/user')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
             <MdOutlineCategory /><div className='2xl:block hidden'>Category & Unit</div>
           </Link>
-          <Link to="/dashboard/setting" className={`p-2 rounded text-white ${activeClass('/setting')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
+          <Link to="/dashboard/setting" title='Settings' className={`p-2 rounded text-white ${activeClass('/setting')} flex flex-row justify-start items-center gap-2 2xl:text-base lg:text-2xl`}>
             <IoSettingsOutline /><div className='2xl:block hidden'>Settings</div>
           </Link>
 

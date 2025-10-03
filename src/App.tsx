@@ -16,6 +16,7 @@ import ProductCategory from "./pages/ProductCategory"
 import StaffManagement from './pages/StaffManagement';
 import Analytics from './Carts/Analytics';
 import BillingBase from './BillingModule/BillingBase';
+import HomeScreen from './deliveryAgent/HomeScreen';
 
 
 
@@ -28,7 +29,14 @@ export default function App() {
 
       {/* Protected Routes */}
       <Route element={<PrivateRoute />}>
+
+
+
         <Route path="billingmodule" element={<BillingBase />} />
+        <Route path="deliveryscreen" element={<HomeScreen />} />
+
+
+
         <Route path="/dashboard" element={<SidebarLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="products" element={<Products />} />

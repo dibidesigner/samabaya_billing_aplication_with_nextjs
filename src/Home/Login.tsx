@@ -55,6 +55,10 @@ const Login = () => {
 
       const result = await dispatch(loginUser(payload) as any);
 
+      if((result?.payload?.user?.role) == "staff"){
+            navigate("/deliveryscreen")
+      }
+
       if (result.meta.requestStatus === 'fulfilled') {
         const res = result.payload;
 

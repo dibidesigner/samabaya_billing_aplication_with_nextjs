@@ -2,6 +2,19 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axiosInstance from "./api/apiUrl";
 import Apilist from "./api/Apilist";
 
+interface TokenState {
+  token: any | null;
+  tokenloading: boolean;
+  error: string | null;
+}
+
+
+const initialState: TokenState = {
+  token: null,
+  tokenloading: false,
+  error: null,
+};
+
 export const tokenSliceapicall = createAsyncThunk(
   "token/fetchtoken",
   async () => {
@@ -12,22 +25,22 @@ export const tokenSliceapicall = createAsyncThunk(
 
 const tokenSlice = createSlice({
   name: "tokenslice",
-  initialState: {
-    token: null,
-    loading: false,
-  },
+  initialState,
   reducers: {},
   extraReducers: (builder) =>
     builder
       .addCase(tokenSliceapicall.pending, (state) => {
-        state.loading = true;
+        state.tokenloading = true;
+        state.error = null; 
       })
       .addCase(tokenSliceapicall.fulfilled, (state, action) => {
         state.token = action.payload;
-        state.loading = false;
+        state.tokenloading = false;
+        state.error = null;
       })
       .addCase(tokenSliceapicall.rejected, (state, action) => {
-        state.loading = false;
+        state.tokenloading = false;
+        state.error = action.error.message || "Failed to fetch token";
       }),
 });
 

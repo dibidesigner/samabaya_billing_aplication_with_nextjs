@@ -1,35 +1,44 @@
-import React, { useEffect, useRef } from "react";
-import { GoPlus } from "react-icons/go";
+import React, { useEffect,useCallback } from "react";
+import { RiQrScan2Line } from "react-icons/ri";
 import SearchProduct from "./SearchProduct";
 import { tokenSliceapicall } from "../redux/tokenSlice";
 import { useDispatch,useSelector } from "react-redux";
+import { useLiveDateTime } from "./DateTime";
+
 
 
 
 
 export default function BillingBase(){
-  const pageRef = useRef<HTMLDivElement>(null);
-  const dispatch = useDispatch()
 
-  useEffect(()=>{
-     if (pageRef.current) {
-      if (pageRef.current.requestFullscreen) {
-        pageRef.current.requestFullscreen();
-      } else if ((pageRef.current as any).webkitRequestFullscreen) { /* Safari */
-        (pageRef.current as any).webkitRequestFullscreen();
-      } else if ((pageRef.current as any).msRequestFullscreen) { /* IE11 */
-        (pageRef.current as any).msRequestFullscreen();
-      }
-    }
-  },[])
+  const dispatch = useDispatch()
+  const { time12h, date } = useLiveDateTime();
+
 
 
   
-    useEffect(()=>{
+  useEffect(()=>{
          dispatch(tokenSliceapicall())
     },[])
 
-    const logedadminuser = useSelector((state)=>state.tokenSlice)  
+  const logedadminuser = useSelector((state)=>state.tokenSlice)  
+
+
+
+  const handleF2Press = useCallback((event:any) => {
+        if (event.key === 'F2') {
+          event.preventDefault(); 
+          alert('F2 Key Pressed!'); 
+        }
+      }, []); 
+
+      
+      useEffect(() => {
+        window.addEventListener('keydown', handleF2Press);
+        return () => {
+          window.removeEventListener('keydown', handleF2Press);
+        };
+  }, [handleF2Press]); 
 
 
 
@@ -73,7 +82,7 @@ export default function BillingBase(){
            <div className="flex flex-row justify-center items-center gap-2">
              <div>Date :</div>
              <div>
-                <div className="font-semibold  text-[#D2C1B6]">30 Sep 2025, 06:19 AM</div>
+                <div className="font-semibold  text-[#D2C1B6] w-50">{date},{time12h}</div>
              </div>
            </div>
 
@@ -91,7 +100,7 @@ export default function BillingBase(){
 
               <div className="px-6 py-2 bg-[#4FB7B3] mr-5 text-xs rounded-md text-black cursor-pointer flex flex-row justify-center items-center gap-2">Create New Bill</div>
 
-              <div className="px-6 py-2 bg-[#B6CEB4] text-xs rounded-md text-black cursor-pointer flex flex-row justify-center items-center gap-2"><GoPlus />Add Product</div>
+              <div className="px-6 py-2 bg-[#B6CEB4] text-xs rounded-md text-black cursor-pointer flex flex-row justify-center items-center gap-2"><RiQrScan2Line size={18}/>Scan Product</div>
               <SearchProduct />
             </div>
             <div className="col-span-2"></div>

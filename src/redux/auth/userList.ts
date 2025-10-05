@@ -1,13 +1,13 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axiosInstance from "../api/apiUrl";
 
-// ✅ 1. AsyncThunk to fetch user list
+
 export const fetchUserList = createAsyncThunk("userlist/fetchUserList", async () => {
   const userRes = await axiosInstance.post("/authentication/userlist", {});
-  return userRes.data;
+  return userRes?.data?.users;
 });
 
-// ✅ 2. Define correct types
+
 export interface UserType {
   username: string;
   fullname: string;
@@ -25,14 +25,14 @@ interface UserListState {
   error: string | null;
 }
 
-// ✅ 3. Initial state
+
 const initialState: UserListState = {
   users: [],
   loading: false,
   error: null,
 };
 
-// ✅ 4. Create slice
+
 const userListSlice = createSlice({
   name: "userlist",
   initialState,
@@ -54,5 +54,5 @@ const userListSlice = createSlice({
   },
 });
 
-// ✅ 5. Export reducer
+
 export default userListSlice.reducer;

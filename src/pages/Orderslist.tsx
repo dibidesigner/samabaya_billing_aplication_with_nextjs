@@ -7,29 +7,28 @@ import { IoMdCall } from "react-icons/io";
 import { MdOutlineEmail } from "react-icons/md";
 import { staffListFetch } from "../redux/stafflist/staffListSlice";
 import Apilist from "../redux/api/Apilist";
+import { useAppDispatch, useAppSelector } from "../redux/store";
 
 function Orderslist() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate()
 
   const [newOrderList, setNewOrderList] = useState([]);
+  const [filterstatus,setFilterStatus] = useState("")
+  const [updatingOrderId, setUpdatingOrderId] = useState(null);
 
-  const [delivery,setDelivery] = useState(true)
 
 
-
-  // Fetch order history on component mount
   useEffect(() => {
-    dispatch(orderhistory());
+    dispatch(orderhistory(filterstatus));
     dispatch(staffListFetch())
-  }, [dispatch]);
+  }, [dispatch,filterstatus]);
 
-  // Update local state when Redux store updates
-  const orderList = useSelector((state) => state?.orderlistReducer);
+  const {orderList,orderloading} = useAppSelector((state) => state?.orderlistReducer);
 
 
   useEffect(() => {
-      setNewOrderList(orderList?.orderList?.orderlist);
+      setNewOrderList(orderList);
   }, [orderList]);
 
 
@@ -39,7 +38,7 @@ function Orderslist() {
   }
 
 
-  const {stafflist,loading:staffloading} = useSelector((state)=>state.stafflistSlice)
+  const {stafflist} = useSelector((state)=>state.stafflistSlice)
 
 
 
@@ -47,13 +46,14 @@ function Orderslist() {
     
       try {
         const deliveryagent = e.target.value;
+        setUpdatingOrderId(itemid);
         const payload={
            deliveryagent,itemid
         }
         await axiosInstance.post(Apilist.asigndelivery,payload)
         dispatch(orderhistory());
       } catch (error) {
-         console.log(error)
+        
       }
 
   }
@@ -80,17 +80,28 @@ function Orderslist() {
 
 
 
+
+
   return (
     <>
       <div className="w-full pt-1 pb-2 flex flex-row justify-between items-center font-bold mt-3">
         <div>Order List :</div>
-        {/* <Link
-          to="/dashboard/addorders"
-          className="px-7 py-2 bg-blue-700 rounded-sm text-white cursor-pointer hover:bg-blue-800 transition-colors duration-300"
-        >
-          Place a Order
-        </Link> */}
-        <div className="font-normal mr-5 cursor-pointer text-green-700 hover:text-green-900 transition-colors duration-500">Store Sales</div>
+       
+        <div className="font-normal mr-5 cursor-pointer border border-gray-200 pl-4 pr-2 bg-gray-100">
+          <select name="" id="" className=" py-2 w-40 focus:ring-0 bg-transparent border-none outline-none " 
+          onChange={(e)=>{
+            setFilterStatus(e.target.value)
+            
+          }}
+            
+            
+            >
+            <option value="" className="w-full">All</option>
+            <option value="pending" className="w-full">Pending</option>
+            <option value="delivered" className="w-full">Delivered</option>
+            <option value="cancelled" className="w-full">Cancelled</option>
+          </select>
+        </div>
       </div>
 
       <div className="relative w-full overflow-x-auto">
@@ -109,97 +120,140 @@ function Orderslist() {
             </tr>
           </thead>
 
-          <tbody className="w-full py-4 overflow-hidden overflow-y-auto">
-  {(newOrderList || []).map((item, index) => (
-    <tr
-      key={item._id}
-      className="bg-white border-b h-12 hover:bg-green-100 border-gray-300"
-    >
-      <td className="w-4 2xl:py-4 lg:py-1">{index + 1}</td>
-      <th
-        scope="row"
-        className="px-6 2xl:py-4 lg:py-1 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300 relative group"
-        onClick={() => itemDetails(item?._id)}
-      >
-        {!item?.orderid ? item?.productId?._id : item?.orderid}<span className="text-sm text-orange-700 ml-2">({item?.products.length})</span>
+          {
+            orderloading ? 
+            <tbody>
+          {[...Array(6)].map((_, index) => (
+            <tr key={index} className="border-b border-gray-100">
+              <td className="px-3 py-4">
+                <div className="w-6 h-4 bg-gray-200 animate-pulse rounded"></div>
+              </td>
+              <td className="px-4 py-4">
+                <div className="w-24 h-4 bg-gray-200 animate-pulse rounded"></div>
+              </td>
+              <td className="px-3 py-4">
+                <div className="w-32 h-4 bg-gray-200 animate-pulse rounded"></div>
+              </td>
+              <td className="px-3 py-4">
+                <div className="w-32 h-4 bg-gray-200 animate-pulse rounded"></div>
+              </td>
+              <td className="px-3 py-4">
+                <div className="w-44 h-4 bg-gray-200 animate-pulse rounded"></div>
+              </td>
+              <td className="px-3 py-4">
+                <div className="w-24 h-4 bg-gray-200 animate-pulse rounded"></div>
+              </td>
+              <td className="px-3 py-4">
+                <div className="w-44 h-4 bg-gray-200 animate-pulse rounded"></div>
+              </td>
+              <td className="px-3 py-4">
+                <div className="w-36 h-6 bg-gray-200 animate-pulse rounded"></div>
+              </td>
+            </tr>
+          ))}
+      </tbody>
+           :
+
+         ( <tbody className="w-full py-4 overflow-hidden overflow-y-auto">
+                  {(newOrderList || []).map((item, index) => (
+                    <tr
+                      key={item._id}
+                      className="bg-white border-b h-12 hover:bg-green-100 border-gray-300"
+                    >
+                      <td className="w-4 2xl:py-4 lg:py-1">{index + 1}</td>
+                      <th
+                        scope="row"
+                        className="px-6 2xl:py-4 lg:py-1 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300 relative group"
+                        onClick={() => itemDetails(item?._id)}
+                      >
+                        {!item?.orderid ? item?.productId?._id : item?.orderid}<span className="text-sm text-orange-700 ml-2">({item?.products.length})</span>
 
 
-        <div className="absolute hidden z-50 group-hover:block bg-green-700 flex flex-col justify-start items-center gap-3 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
-          {(item?.products).map((item,index)=>(
-            <div key={index}>
-               <div> <span className="font-normal">{index + 1}</span>{" "}<span >{item?.productId?.productName}</span></div>
-            </div>
-            ))
-          }
-        </div>
-      </th>
-      <td className="px-6 2xl:py-4 lg:py-1 text-black relative group">
-        {item?.address?.fullname}
-        
-         {/* Tooltip */}
-        <div className="absolute hidden z-50 group-hover:block bg-green-700 flex flex-col justify-start items-center gap-3 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
-          <div className="flex flex-row justify-start items-center gap-2"><IoMdCall /><div>{item?.address?.mobileno}</div></div>
-          <div className="flex flex-row justify-start items-center gap-2"><MdOutlineEmail /><div>{item?.address?.emailid}</div></div>
-        </div>
-      </td>
-      <td className="px-6 2xl:py-4 lg:py-1 text-gray-400">{formatDateTime(item.createdAt)}</td>
-      <td className="px-6 2xl:py-4 lg:py-1 text-black relative group">
-        {item?.address?.address} ({item?.address?.mobileno})
-        
-        {/* Tooltip */}
-        <div className="absolute hidden z-50 group-hover:block bg-green-700 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
-          {item?.address?.address}, {item?.address?.landmark}, {item?.address?.city}, , Pincode - {item?.address?.pincode}
-        </div>
-      </td>
-      <td className="px-6 2xl:py-4 lg:py-1 font-semibold text-green-800">{item.totalprice}.00/-</td>
-     
-      <td className="px-6 2xl:py-4 lg:py-1 text-center">
-        <span>
-  
-            <div className="text-green-800">{item.status }</div>
-          
-        </span>
-      </td>
-      <td className="px-6 2xl:py-4 lg:py-1 text-center text-black">
-        {
-          item.status == "pending" ? 
-        
-         <select
-            onChange={(e) => asingdelivery(e, item._id)}
-            value={item.deliveryby || ""}
-            className="px-2 py-1 rounded cursor-pointer"
-          >
-            {/* If deliveryby exists, show as first option */}
-            {item.deliveryby && (
-              <option value={item.deliveryby} className="text-green-600">{item.deliveryby}</option>
-            )}
+                        <div className="absolute hidden z-50 group-hover:block bg-green-700 flex flex-col justify-start items-center gap-3 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
+                          {(item?.products).map((item,index)=>(
+                            <div key={index}>
+                              <div> <span className="font-normal">{index + 1}</span>{" "}<span >{item?.productId?.productName}</span></div>
+                            </div>
+                            ))
+                          }
+                        </div>
+                      </th>
+                      <td className="px-6 2xl:py-4 lg:py-1 text-black relative group">
+                        {item?.address?.fullname}
+                        
+                        {/* Tooltip */}
+                        <div className="absolute hidden z-50 group-hover:block bg-green-700 flex flex-col justify-start items-center gap-3 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
+                          <div className="flex flex-row justify-start items-center gap-2"><IoMdCall /><div>{item?.address?.mobileno}</div></div>
+                          <div className="flex flex-row justify-start items-center gap-2"><MdOutlineEmail /><div>{item?.address?.emailid}</div></div>
+                        </div>
+                      </td>
+                      <td className="px-6 2xl:py-4 lg:py-1 text-gray-400">{formatDateTime(item.createdAt)}</td>
+                      <td className="px-6 2xl:py-4 lg:py-1 text-black relative group">
+                        {item?.address?.address} ({item?.address?.mobileno})
+                        
+                        {/* Tooltip */}
+                        <div className="absolute hidden z-50 group-hover:block bg-green-700 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
+                          {item?.address?.address}, {item?.address?.landmark}, {item?.address?.city}, , Pincode - {item?.address?.pincode}
+                        </div>
+                      </td>
+                      <td className="px-6 2xl:py-4 lg:py-1 font-semibold text-green-800">{item.totalprice}.00/-</td>
+                    
+                      <td className="px-6 2xl:py-4 lg:py-1 text-center">
+                        <span>
+                  
+                            <div className={`${
+                                  item?.status === "cancelled" 
+                                    ? "text-red-600" 
+                                    : item?.status === "pending" 
+                                      ? "text-yellow-600" 
+                                      : "text-green-800"
+                                } capitalize
+                              `}>{item?.status }</div>
+                          
+                        </span>
+                      </td>
+                      <td className="px-6 2xl:py-4 lg:py-1 text-center text-black">
+                        {
+                          item.status == "pending" ? 
+                        
+                        <select
+                            onChange={(e) => asingdelivery(e, item._id)}
+                            value={item.deliveryby || ""}
+                            className="px-2 py-1 rounded cursor-pointer"
+                          >
+                            {/* If deliveryby exists, show as first option */}
+                            {item.deliveryby && (
+                              <option value={item.deliveryby} className="text-green-600">{item.deliveryby}</option>
+                            )}
 
-            {/* Placeholder if nothing assigned */}
-            {!item.deliveryby && (
-              <option value="" disabled>
-                Select Staff
-              </option>
-            )}
+                            {/* Placeholder if nothing assigned */}
+                            {!item.deliveryby && (
+                              <option value="" disabled>
+                                Select Staff
+                              </option>
+                            )}
 
-            {/* Render other staff options, skipping current deliveryby */}
-            {stafflist
-              .filter((agent) => agent.fullname !== item.deliveryby)
-              .map((agent, index) => (
-                <option key={index} value={agent.fullname}>
-                  {agent.fullname}
-                </option>
-              ))}
-          </select>
+                            {/* Render other staff options, skipping current deliveryby */}
+                            {stafflist
+                              .filter((agent) => agent.fullname !== item.deliveryby)
+                              .map((agent, index) => (
+                                <option key={index} value={agent.fullname}>
+                                  {agent.fullname}
+                                </option>
+                              ))}
+                          </select>
 
-          : item.deliveryby 
-        }            
-       
-      </td>
-     
-    </tr>
-  ))}
-</tbody>
-        </table>
+                          : item.deliveryby 
+                        }            
+                      
+                      </td>
+                    
+                    </tr>
+                  ))}
+                </tbody>)
+
+                }
+                        </table>
       </div>
     </>
   );

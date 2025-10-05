@@ -48,7 +48,7 @@ const ItemDetails = () => {
             <td className="px-6 py-4">{item?.productId?.stock}</td>
             <td className="px-6 py-4">{item?.productId?.price}</td>
             <td className="px-6 py-4">{item?.quantity}</td>
-            <td className="px-6 py-4">{item.price}.00</td>
+            <td className="px-6 py-4 text-green-600 font-semibold">{item.price}.00/-</td>
           </tr>
         ))
       ) : (

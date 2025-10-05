@@ -2,7 +2,6 @@ import React from 'react';
 import ReactApexChart from 'react-apexcharts';
 
 const SalesChart = (props: any) => {
-  console.log(props.report);
 
   const seriesData = props.report?.map((state: any) => ({
     x: new Date(state.date).getTime(),

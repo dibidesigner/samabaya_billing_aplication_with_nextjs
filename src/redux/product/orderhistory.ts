@@ -1,30 +1,30 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axiosInstance from "../api/apiUrl";
 
-// Async thunk
+
 export const orderhistory = createAsyncThunk(
   "orderlist/fetchorderlist",
-  async () => {
-    const res = await axiosInstance.get("/order/allorderlist");
-    return res.data;
+  async (orderstatus) => {
+    const res = await axiosInstance.post("/order/allorderlist",orderstatus);
+    return res?.data?.orderlist;
   }
 );
 
-// State type
+
 interface OrderListState {
-  orderList: any[]; // you can replace `any[]` with your actual product/order type
-  loading: boolean;
+  orderList: any[]; 
+  orderloading: boolean;
   error: string | null;
 }
 
-// Initial state
+
 const initialState: OrderListState = {
   orderList: [],
-  loading: false,
+  orderloading: false,
   error: null
 };
 
-// Slice
+
 const orderlistSlice = createSlice({
   name: "orderlist",
   initialState,
@@ -32,15 +32,15 @@ const orderlistSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(orderhistory.pending, (state) => {
-        state.loading = true;
+        state.orderloading = true;
         state.error = null;
       })
       .addCase(orderhistory.fulfilled, (state, action) => {
-        state.loading = false;
+        state.orderloading = false;
         state.orderList = action.payload;
       })
       .addCase(orderhistory.rejected, (state, action) => {
-        state.loading = false;
+        state.orderloading = false;
         state.error = action.error.message || "Something went wrong";
       });
   }

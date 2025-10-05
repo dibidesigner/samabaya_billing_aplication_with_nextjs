@@ -87,7 +87,7 @@ function Dashboard() {
             </div>
           </Link>
 
-          <Link to="/dashboard/user" className="bg-[#E3F7F9] col-span-3 h-[100px] rounded shadow grid grid-cols-3 px-6">
+          <Link to="/dashboard/staffmanagement" className="bg-[#E3F7F9] col-span-3 h-[100px] rounded shadow grid grid-cols-3 px-6">
             <div className="col-span-1 flex justify-center items-center">
               <img src={group} className="size-16" />
             </div>
@@ -100,15 +100,11 @@ function Dashboard() {
           
         </div>
 
-        {/* Right Box */}
+    
         
       </div>
 
-      {/* Orders List */}
-
-      {/* <div className="w-full bg-[#EFFBE2] h-[400px] rounded shadow flex items-center justify-center text-lg font-bold">
-         <ApexChart /> 
-        </div> */}
+     
       
       <Orderslist />
     </div>

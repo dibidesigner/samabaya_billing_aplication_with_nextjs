@@ -116,8 +116,8 @@ const AddProduct = () => {
               type="text"
               value={productname}
               onChange={(e) => setProductname(e.target.value)}
-              className="w-full px-4 py-2 border rounded-md"
-              placeholder="Apple MacBook Pro"
+              className="w-full px-4 py-2 border border-gray-200 rounded-md"
+              placeholder="Enter Product Name"
               required
             />
           </div>
@@ -126,7 +126,7 @@ const AddProduct = () => {
           <div>
             <label className="block mb-2 font-medium">Product Category*</label>
             <select
-              className="w-full px-4 py-2 border rounded-md"
+              className="w-full px-4 py-2 border border-gray-200 rounded-md"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
               required
@@ -149,7 +149,7 @@ const AddProduct = () => {
               step="0.01"
               value={price}
               onChange={(e) => setPrice(parseFloat(e.target.value))}
-              className="w-full px-4 py-2 border rounded-md"
+              className="w-full px-4 py-2 border border-gray-200 rounded-md"
               placeholder="2999.99"
               required
             />
@@ -164,7 +164,7 @@ const AddProduct = () => {
                 min="0"
                 value={quantity}
                 onChange={(e) => setQuantity(parseInt(e.target.value))}
-                className="w-[150px] py-2 border rounded-sm pl-4"
+                className="w-[150px] py-2 border border-gray-200 rounded-sm pl-4"
                 placeholder="0"
                 required
               />
@@ -172,7 +172,7 @@ const AddProduct = () => {
             <div>
               <label className="block mb-2 font-medium">Unit*</label>
               <select
-                className="w-[150px] py-2 border rounded-sm pl-4"
+                className="w-[150px] py-2 border border-gray-200 rounded-sm pl-4"
                 value={weightUnit}
                 onChange={(e) => setWeightUnit(e.target.value)}
                 required
@@ -195,7 +195,7 @@ const AddProduct = () => {
               min="0"
               value={stock}
               onChange={(e) => setStock(parseInt(e.target.value))}
-              className="w-full px-4 py-2 border rounded-md"
+              className="w-full px-4 py-2 border border-gray-200 rounded-md"
               placeholder="10"
               required
             />
@@ -218,8 +218,8 @@ const AddProduct = () => {
           <textarea
             value={benefit}
             onChange={(e) => setBenefit(e.target.value)}
-            className="w-full px-4 py-2 border rounded-md"
-            placeholder="Fast performance, Long battery life..."
+            className="w-full px-4 py-2 border border-gray-200 rounded-md"
+            placeholder="Enter benifit of the product..."
           />
         </div>
 
@@ -229,8 +229,8 @@ const AddProduct = () => {
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-4 py-2 border rounded-md"
-            placeholder="Detailed product description..."
+            className="w-full px-4 py-2 border border-gray-200 rounded-md"
+            placeholder="Enter product description..."
           />
         </div>
 
@@ -241,7 +241,7 @@ const AddProduct = () => {
             {images.map((img, idx) => (
               <div
                 key={idx}
-                className="relative flex items-center justify-center w-full aspect-square bg-gray-100 border border-dashed border-gray-400 rounded-lg overflow-hidden group"
+                className="relative flex items-center justify-center w-full aspect-square bg-gray-100  border border-gray-200 border-dashed rounded-lg overflow-hidden group"
               >
                 {img ? (
                   <img

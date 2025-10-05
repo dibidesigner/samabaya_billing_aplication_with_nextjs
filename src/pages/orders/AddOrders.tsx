@@ -1,9 +1,9 @@
 import { use, useEffect, useState } from "react";
 import axiosInstance from "../../redux/api/apiUrl";
 import { useNavigate } from "react-router-dom";
-import { useSelector,useDispatch } from "react-redux";
 import { fetchUserList } from "../../redux/auth/userList"
-import { resdata } from '../../redux/dashboardslice/productList';
+import { productListApi } from '../../redux/dashboardslice/productList';
+import { useAppDispatch, useAppSelector } from "../../redux/store";
 
 const AddOrders = () => {
   const [rows, setRows] = useState([{ product: "", quantity: 1, price: 0 }]);
@@ -15,7 +15,7 @@ const AddOrders = () => {
 
 
   const navigate = useNavigate()
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
 
   const handleAddRow = () => {
     setRows([...rows, { product: "", quantity: 1, price: 0 }]);
@@ -28,31 +28,24 @@ const AddOrders = () => {
   useEffect(() => {
       const fetchdata = async () => {
         try {
-          const res = await dispatch(resdata());
+          const res = await dispatch(productListApi());
           setData(res?.payload?.products);
         } catch (error) {
-          console.log(error);
+          
         }
       };
       fetchdata();
     }, []);
 
   
-  
 
-  
 
-  const userlist = useSelector((state) => state.userList?.users?.users ?? []);
+  const userlist = useAppSelector((state) => state.userList?.users?.users ?? []);
 
-  const productList = useSelector((state)=>state.resdata.data?.products)
+  const productList = useAppSelector((state)=>state?.productList)
 
 
 
-
-
-  
-
- 
   const handleRemoveRow = (index) => {
     if (rows.length > 1) {
       setRows(rows.filter((_, i) => i !== index));
@@ -72,7 +65,7 @@ const AddOrders = () => {
     }
 
     const payload = {
-      orderBy: customer, // assuming this is the user _id
+      orderBy: customer, 
       deliveryAddress,
       items: rows.map(r => ({
         productName: r.product,

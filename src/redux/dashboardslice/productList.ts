@@ -1,21 +1,21 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axiosInstance from "../api/apiUrl";
 
-export const resdata = createAsyncThunk("product/Productlistfetch",async ()=>{
+export const productListApi = createAsyncThunk("product/Productlistfetch",async ()=>{
     const res = await axiosInstance.post("admin/product/productList")
-    return res.data
+    return res?.data?.products
 })
 
 interface Productlist {
-    data:any,
-    loading:boolean
+    productList:any,
+    productloading:boolean
 }
 
 
 
 const initialState:Productlist = {
-    loading:false,
-    data:null
+    productloading:false,
+    productList:null
 }
 
 const productSlice = createSlice({
@@ -23,18 +23,18 @@ const productSlice = createSlice({
     initialState,
     reducers:{},
     extraReducers:(builder)=>{
-        builder.addCase(resdata.pending,(state)=>{
-          state.loading = true
+        builder.addCase(productListApi.pending,(state)=>{
+          state.productloading = true
         }
         )
-        .addCase(resdata.fulfilled, (state, action)=>{
-            state.loading= false;
-            state.data = action.payload
+        .addCase(productListApi.fulfilled, (state, action)=>{
+            state.productloading= false;
+            state.productList = action.payload
 
     })
-        .addCase(resdata.rejected, (state)=>{ 
-           state.loading = false;
-           state.data = null
+        .addCase(productListApi.rejected, (state)=>{ 
+           state.productloading = false;
+           state.productList = null
         })
     }
 

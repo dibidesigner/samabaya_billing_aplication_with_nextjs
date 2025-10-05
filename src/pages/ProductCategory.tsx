@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import axiosInstance from "../redux/api/apiUrl";
 import { categorydata } from "../redux/product/productCategorySlice";
 import { weightunit } from "../redux/product/weightunitSlice";
+import { RiDeleteBin6Line } from "react-icons/ri";
 
 export default function ProductCategory() {
   const dispatch = useDispatch();
@@ -133,7 +134,7 @@ export default function ProductCategory() {
                     className="py-3 px-4 text-center text-red-500 cursor-pointer"
                     onClick={() => categoryDelete(item._id)}
                   >
-                    Delete
+                    <RiDeleteBin6Line />
                   </td>
                 </tr>
               ))
@@ -195,7 +196,7 @@ export default function ProductCategory() {
                     className="py-3 px-4 text-center text-red-500 cursor-pointer"
                     onClick={()=>weightUnitDelete(item._id)}
                   >
-                    Delete
+                    <RiDeleteBin6Line />
                   </td>
                 </tr>
               ))

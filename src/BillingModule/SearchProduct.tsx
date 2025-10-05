@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import axiosInstance from "../redux/api/apiUrl";
 import { useNavigate } from "react-router-dom";
+import { CiSearch } from "react-icons/ci";
 
 export default function SearchProduct() {
   const navigate = useNavigate();
@@ -88,6 +89,9 @@ export default function SearchProduct() {
             className="w-full focus:outline-none text-sm h-full"
             
         />
+        <div className="absolute -translate-y-1/2 top-1/2 right-4 text-gray-500">
+          <CiSearch />
+        </div>
       </div>
       
 

@@ -17,7 +17,7 @@ const Users = () => {
   useEffect(() => {
     const fetchUsers = async () => {
       const users = await dispatch(fetchUserList());
-      setUserlist(users.payload.users);
+      setUserlist(users?.payload);
     };
     fetchUsers();
   }, [update]);

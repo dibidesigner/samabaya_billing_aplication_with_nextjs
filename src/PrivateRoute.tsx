@@ -1,29 +1,27 @@
-// components/PrivateRoute.jsx
 import { Navigate, Outlet } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { tokenSliceapicall } from "./redux/tokenSlice";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "./redux/store";
 
 export default function PrivateRoute() {
-  const dispatch = useDispatch();
-  const tokendata = useSelector((state) => state.tokenSlice);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
-    const checkToken = async () => {
-      await dispatch(tokenSliceapicall());
-      setLoading(false);
-    };
-    checkToken();
+    dispatch(tokenSliceapicall());
   }, [dispatch]);
 
-  // Show loading until token check is complete
-  if (loading) {
-    return <div>Loading...</div>; // or spinner
+  const tokendata = useAppSelector((state) => state.tokenSlice) || {};
+  const token = tokendata?.token;
+
+  if (token?.userRole !== "admin" && token?.userRole !== "staff") {
+    return <Navigate to="/" replace />;
   }
 
-  // Safely check token
-  const isActive = tokendata?.token?.active;
+  const isActive = token?.active;
 
-  return isActive ? <Outlet /> : <Navigate to="/" replace />;
+  if (!isActive) {
+      return <Navigate to="/" replace />;
+  }
+  
+  return <Outlet />;
 }

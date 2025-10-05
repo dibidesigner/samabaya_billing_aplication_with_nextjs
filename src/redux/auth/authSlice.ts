@@ -24,7 +24,7 @@ const authSlice = createSlice({
   initialState: {
     user:  null, 
     token: null,
-    loading: false,
+    authloading: false,
     error: null,
   },
 
@@ -38,17 +38,17 @@ const authSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(loginUser.pending, (state) => {
-        state.loading = true;
+        state.authloading = true;
         state.error = null;
       })
 
       .addCase(loginUser.fulfilled, (state, action) => {
-        state.loading = false;
+        state.authloading = false;
         state.user = action.payload.user || action.payload;
       })
 
       .addCase(loginUser.rejected, (state) => {
-        state.loading = false;
+        state.authloading = false;
       });
   },
 });

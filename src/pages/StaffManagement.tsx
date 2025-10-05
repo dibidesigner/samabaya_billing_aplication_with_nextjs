@@ -1,46 +1,125 @@
-import React, { useEffect,useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { LuPlus } from "react-icons/lu";
 import { staffListFetch } from "../redux/stafflist/staffListSlice";
 import axiosInstance from "../redux/api/apiUrl";
 import Apilist from "../redux/api/Apilist";
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
+
+
+interface Staff {
+  _id: string;
+  username: string;
+  fullname: string;
+  email: string;
+  mobile: string;
+  gender: string;
+  active: boolean;
+  duty: boolean;
+  createdAt: string;
+}
+
+interface StaffListState {
+  stafflist: Staff[];
+  loading: boolean;
+  error: string | null;
+}
+
+interface RootState {
+  stafflistSlice: StaffListState;
+}
+
+
+const StaffSkeleton: React.FC = () => {
+  return (
+    <>
+      {Array.from({ length: 5 }).map((_, index) => (
+        <tr
+          key={index}
+          className="bg-white border-b border-gray-300 animate-pulse"
+        >
+          <td className="p-4">
+            <div className="h-4 bg-gray-200 rounded w-6"></div>
+          </td>
+          <td className="px-6 py-4">
+            <div className="h-4 bg-gray-200 rounded w-20"></div>
+          </td>
+          <td className="px-6 py-4">
+            <div className="h-4 bg-gray-200 rounded w-32"></div>
+          </td>
+          <td className="px-6 py-4">
+            <div className="h-4 bg-gray-200 rounded w-16"></div>
+          </td>
+          <td className="px-6 py-4">
+            <div className="h-4 bg-gray-200 rounded w-40"></div>
+          </td>
+          <td className="px-6 py-4">
+            <div className="h-4 bg-gray-200 rounded w-24"></div>
+          </td>
+          <td className="px-6 py-4">
+            <div className="h-4 bg-gray-200 rounded w-36"></div>
+          </td>
+          <td className="px-6 py-4">
+            <div className="h-6 bg-gray-200 rounded w-16"></div>
+          </td>
+          <td className="px-6 py-4">
+            <div className="h-4 bg-gray-200 rounded w-4 mx-auto"></div>
+          </td>
+        </tr>
+      ))}
+    </>
+  );
+};
 
 function StaffManagement() {
   const dispatch = useDispatch();
 
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState<boolean>(false);
+  const [fullname, setFullname] = useState<string>("");
+  const [newemail, setNewEmail] = useState<string>("");
+  const [mobile, setMobile] = useState<string>("");
+  const [gender, setGender] = useState<string>("");
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
-  const [fullname,setFullname] = useState("")
-  const [newemail,setNewEmail]= useState("")
-  const [mobile,setMobile] = useState("")
-  const [gender,setGender] = useState("")
-
-  const addEmployee=async(e:any)=>{
+  const addEmployee = async (e: React.FormEvent) => {
     e.preventDefault();
-      try {
-         if(!fullname || !newemail || !mobile || !gender){
-           toast.error("Please Add Input")
-           return;
-         }
+    
+    if (!fullname || !newemail || !mobile || !gender) {
+      toast.error("Please fill all fields");
+      return;
+    }
 
-         const payload = {
-            fullname,newemail,mobile,gender
-         }
+    setIsSubmitting(true);
 
-         const res = await axiosInstance.post(Apilist.staffList, payload)
-         if(res.status == 201){
-           toast.success("Successfully Saved Exployee")
-         }
-         else{
-          toast.error("Email or Mobile No already Exist")
-         }
-         dispatch(staffListFetch());
-         setShowForm(false)
-      } catch (error) {
-        console.log(error)
+    try {
+      const payload = {
+        fullname,
+        newemail,
+        mobile,
+        gender
+      };
+
+      const res = await axiosInstance.post(Apilist.staffList, payload);
+      
+      if (res.status === 201) {
+        toast.success("Successfully Saved Employee");
+        setFullname("");
+        setNewEmail("");
+        setMobile("");
+        setGender("");
+        setShowForm(false);
+      } else {
+        toast.error("Email or Mobile No already exists");
       }
-  }
+      
+      dispatch(staffListFetch());
+    } catch (error: any) {
+      console.error("Error adding employee:", error);
+      toast.error(error.response?.data?.message || "Failed to add employee");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   // Fetch staff on mount
   useEffect(() => {
@@ -49,45 +128,44 @@ function StaffManagement() {
 
   // Get staff list state from Redux
   const { stafflist = [], loading, error } = useSelector(
-    (state) => state.stafflistSlice
+    (state: RootState) => state.stafflistSlice
   );
 
+  const formatDateTime = (isoString: string): string => {
+    const date = new Date(isoString);
+    
+    const options: Intl.DateTimeFormatOptions = {
+      year: "numeric",
+      month: "short",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    };
 
-  function formatDateTime(isoString:any) {
-  const date = new Date(isoString);
-
-  
- 
-  
-  const options = {
-    year: "numeric",
-    month: "short",   // e.g. Sep
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
+    return date.toLocaleString("en-US", options);
   };
-
-  return date.toLocaleString("en-US", options);
-}
-
-
-
 
   return (
     <>
       <div className="w-full pt-1 pb-2 flex flex-row justify-between items-center font-bold mt-3 relative">
         <div>Staff Management :</div>
-        <div  onClick={() => setShowForm(true)} className="font-normal mr-5 cursor-pointer flex flex-row justify-center items-center gap-1 text-green-700 hover:text-green-900 transition-colors duration-500">
+        <div 
+          onClick={() => setShowForm(true)} 
+          className="font-normal mr-5 cursor-pointer flex flex-row justify-center items-center gap-1 text-green-700 hover:text-green-900 transition-colors duration-500"
+        >
           <LuPlus /> Add Employee
         </div>
       </div>
 
-      {/* Loading & Error */}
-      {loading && <div className="text-gray-500">Loading staff...</div>}
-      {error && <div className="text-red-500">{error}</div>}
+      
+      {error && (
+        <div className="text-red-500 bg-red-50 p-3 rounded mb-4">
+          Error: {error}
+        </div>
+      )}
 
-      <div className=" w-full overflow-x-auto ">
+      <div className="w-full overflow-x-auto">
         <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
           <thead className="w-full text-xs text-white uppercase bg-gradient-to-r from-[#064232] to-[#0a6f52]">
             <tr>
@@ -104,106 +182,121 @@ function StaffManagement() {
           </thead>
 
           <tbody>
-            {stafflist?.length === 0 ? (
+            {loading ? (
+              <StaffSkeleton />
+            ) : stafflist.length === 0 ? (
               <tr>
-                <td  className="w-full text-center py-4 text-gray-400">
+                <td colSpan={9} className="w-full text-center py-8 text-gray-400">
                   No staff members found
                 </td>
               </tr>
             ) : (
-              stafflist?.map((staff:any, index:any) => (
+              stafflist.map((staff: Staff, index: number) => (
                 <tr
                   key={staff._id}
-                  className="bg-white border-b hover:bg-green-100 border-gray-300"
+                  className="bg-white border-b hover:bg-green-100 border-gray-300 transition-colors"
                 >
                   <td className="p-4">{index + 1}</td>
-                  <td className="px-6 py-4">{staff.username}</td>
-                  <td className="px-6 py-4 text-black">{staff.fullname}</td>
+                  <td className="px-6 py-4 font-mono">{staff.username}</td>
+                  <td className="px-6 py-4 text-black font-medium">{staff.fullname}</td>
                   <td className="px-6 py-4 text-black">{staff.gender}</td>
-                  <td className="px-6 py-4 text-gray-400">
-                   {formatDateTime(staff.createdAt)}
+                  <td className="px-6 py-4 text-gray-600">
+                    {formatDateTime(staff.createdAt)}
                   </td>
                   <td className="px-6 py-4">+91 {staff.mobile}</td>
-                  
-                  <td className="px-6 py-4 flex items-center gap-2">
-                  
-                    {staff.email}
-                  </td>
-                  <td className="px-6 py-4">
-                    {staff.active == true ? (
-                      <span className="text-green-600">Active</span>
+                  <td className="px-6 py-4">{staff.email}</td>
+                  <td className="px-6 py-4 text-xs">
+                    {staff.active ? (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                        Active
+                      </span>
                     ) : (
-                      <span className="text-red-500">Inactive</span>
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                        Inactive
+                      </span>
                     )}
                   </td>
                   <td className="px-6 py-4">
-                    {staff.duty == true ? (
-                      <span className="text-green-600">
-                        <div className="w-2 h-2 rounded-full bg-green-600"></div>
-                      </span>
+                    {staff.duty ? (
+                      <div className="w-3 h-3 rounded-full bg-green-600 mx-auto" title="On Duty" />
                     ) : (
-                      <span className="text-red-500">
-                        <div className="w-2 h-2 rounded-full bg-red-600"></div>
-                      </span>
+                      <div className="w-3 h-3 rounded-full bg-red-600 mx-auto" title="Off Duty" />
                     )}
                   </td>
                 </tr>
               ))
             )}
           </tbody>
-         
         </table>
+      </div>
 
-      {/* Modal Form for Add Employee */}
+ 
       {showForm && (
-        <div className="fixed inset-0 flex justify-center items-center  bg-opacity-50 z-50">
-          <div className="w-[40%] p-8 bg-white rounded shadow-lg relative">
+        <div className="fixed inset-0 flex justify-center items-center bg-black  z-50">
+          <div className="w-full max-w-md p-6 bg-white rounded-lg shadow-lg relative mx-4">
             <button
-              onClick={() => setShowForm(false)}
-              className="absolute top-3 right-3 text-red-500 font-bold"
+              onClick={() => !isSubmitting && setShowForm(false)}
+              className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 font-bold disabled:opacity-50"
+              disabled={isSubmitting}
             >
-              X
+              ✕
             </button>
-            <h2 className="text-lg font-bold mb-4">Add Employee</h2>
-            {/* Add your form fields here */}
+            <h2 className="text-xl font-bold mb-6 text-gray-800">Add Employee</h2>
             <form className="flex flex-col gap-4" onSubmit={addEmployee}>
-              <input
-                type="text"
-                placeholder="Full Name"
-                className="border p-2 rounded" onChange={(e)=>setFullname(e.target.value)}
-              />
-              <input
-                type="email"
-                placeholder="Email"
-                className="border p-2 rounded" onChange={(e)=>setNewEmail(e.target.value)}
-              />
-              <input
-                type="text"
-                placeholder="Mobile Number"
-                className="border p-2 rounded" onChange={(e)=>setMobile(e.target.value)}
-              />
-
-              <select
-                  className="border p-2 rounded"
+              <div>
+                <input
+                  type="text"
+                  placeholder="Full Name"
+                  className="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  value={fullname}
+                  onChange={(e) => setFullname(e.target.value)}
+                  disabled={isSubmitting}
+                />
+              </div>
+              <div>
+                <input
+                  type="email"
+                  placeholder="Email"
+                  className="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  value={newemail}
+                  onChange={(e) => setNewEmail(e.target.value)}
+                  disabled={isSubmitting}
+                />
+              </div>
+              <div>
+                <input
+                  type="tel"
+                  placeholder="Mobile Number"
+                  className="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value)}
+                  disabled={isSubmitting}
+                />
+              </div>
+              <div>
+                <select
+                  className="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                  value={gender}
                   onChange={(e) => setGender(e.target.value)}
-                  defaultValue=""
+                  disabled={isSubmitting}
                 >
-                  <option value="" disabled>Select Gender</option>
+                  <option value="">Select Gender</option>
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
                   <option value="Other">Other</option>
                 </select>
+              </div>
               <button
                 type="submit"
-                className="bg-green-700 text-white py-2 rounded hover:bg-green-900 transition-colors cursor-pointer"
+                disabled={isSubmitting}
+                className="w-full bg-green-700 text-white py-3 rounded-lg hover:bg-green-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
               >
-                Add Now
+                {isSubmitting ? "Adding..." : "Add Employee"}
               </button>
             </form>
           </div>
         </div>
       )}
-      </div>
     </>
   );
 }

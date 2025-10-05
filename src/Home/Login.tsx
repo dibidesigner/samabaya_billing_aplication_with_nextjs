@@ -3,10 +3,11 @@ import { useDispatch,useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { loginUser } from '../redux/auth/authSlice'; // Update path if needed
+import { loginUser } from '../redux/auth/authSlice'; 
 import { tokenSliceapicall } from '../redux/tokenSlice';
 import { MdOutlineEmail } from "react-icons/md";
 import { CiLock } from "react-icons/ci";
+import imageObj from '../imageObj';
 
 
 const Login = () => {
@@ -79,19 +80,22 @@ const Login = () => {
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
+    <div className="flex justify-center items-center  bg-gray-100 relative">
       <ToastContainer />
+      <div className='absolute z-40 h-full'>
+        <img src={imageObj.loginbgimage} alt='Login Background Image' />
+      </div>
       <form
         onSubmit={handleLogin}
-        className="bg-white p-6 rounded shadow-md w-96"
+        className=" p-6  w-96 z-50 "
       >
-        <h2 className="text-2xl font-semibold mb-4">Login</h2>
+      
 
-        <div className="mb-4">
+        <div className="mb-4 mt-[25%]">
           <label className="block text-sm font-medium text-gray-600 mb-1">
             Email or Mobile
           </label>
-          <div  className="w-full px-3 py-2 border rounded relative">
+          <div  className="w-full px-3 py-2 border-b border-gray-500 relative">
                 <input
                 type="text"
                 value={emailOrMobile}
@@ -99,7 +103,7 @@ const Login = () => {
                 className="w-full pl-7 focus:outline-none"
                 placeholder="Enter email or mobile"
               />
-            <div className='absolute -translate-y-1/2 top-1/2 left-4'><MdOutlineEmail /></div>
+            <div className='absolute -translate-y-1/2 top-1/2 left-1'><MdOutlineEmail /></div>
           </div>
          
         </div>
@@ -108,7 +112,7 @@ const Login = () => {
           <label className="block text-sm font-medium text-gray-600 mb-1">
             Password
           </label>
-          <div  className="w-full px-3 py-2 border rounded relative">
+          <div  className="w-full px-3 py-2 border-b border-gray-500 relative">
             <input
               type="password"
               value={password}
@@ -116,7 +120,7 @@ const Login = () => {
               className="w-full pl-7 focus:outline-none"
               placeholder="Enter password"
             />
-            <div className='absolute -translate-y-1/2 top-1/2 left-3'><CiLock size={20}/></div>
+            <div className='absolute -translate-y-1/2 top-1/2 left-0'><CiLock size={20}/></div>
           </div>
         </div>
 

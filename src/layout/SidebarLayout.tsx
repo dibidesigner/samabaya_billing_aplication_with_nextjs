@@ -39,17 +39,6 @@ const SidebarLayout = () => {
       
   }
 
-  const openDashboard = () => {
-        const screenWidth = window.screen.width;
-        const screenHeight = window.screen.height;
-
-        tabRef.current = window.open(
-          "/billingmodule",
-          "_blank",
-          `width=${screenWidth},height=${screenHeight},top=0,left=0`
-        );
-  };
-
   
 
 
@@ -59,7 +48,7 @@ const SidebarLayout = () => {
       <aside className="2xl:w-72 lg:w-20  bg-gradient-to-br from-[#1C352D] to-[#1C352D] border-r  shadow-sm lg:block hidden">
         <div className="text-2xl font-bold p-4 border-b border-[#3A6F43] text-white relative">
           <Link to="/dashboard" className='2xl:block hidden'><img src={imageObj.logo} className='w-auto h-20' alt='Logo'/><span className='text-lg'>Samabaya Smart Bazar</span></Link>
-          <a href="/billingmodule" target='_blank' className='absolute top-5 2xl:right-5 right-1 text-sm font-normal  px-7 py-1 bg-green-900 rounded-full cursor-pointer hover:shadow-md shadow-green-700 transition-all duration-500'>Sales</a>
+          <a href='/billingmodule' className='absolute top-5 2xl:right-5 right-1 text-sm font-normal  px-7 py-1 bg-green-900 rounded-full cursor-pointer hover:shadow-md shadow-green-700 transition-all duration-500'>Sales</a>
         </div>
         <nav className="flex flex-col gap-2 p-4">
           <Link to="/dashboard" title='Dashboard' className={`p-2 rounded text-white ${activeClass('/dashboard')} flex flex-row justify-start items-center 2xl:mt-0 lg:mt-4 gap-2 2xl:text-base lg:text-2xl`}>

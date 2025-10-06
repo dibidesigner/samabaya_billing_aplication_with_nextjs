@@ -12,16 +12,10 @@ export default function PrivateRoute() {
 
   const tokendata = useAppSelector((state) => state.tokenSlice) || {};
   const token = tokendata?.token;
-
-  if (token?.userRole !== "admin" && token?.userRole !== "staff") {
-    return <Navigate to="/" replace />;
-  }
-
-  const isActive = token?.active;
-
-  if (!isActive) {
-      return <Navigate to="/" replace />;
-  }
   
-  return <Outlet />;
+  const userRole = token?.userRole;
+  const isActive = token?.active; 
+
+
+  return token ? <Outlet /> : <Navigate to="/" replace />;
 }

@@ -34,9 +34,7 @@ export default function App() {
 
         <Route path="billingmodule" element={<BillingBase />} />
         <Route path="deliveryscreen" element={<HomeScreen />} />
-
-
-
+        
         <Route path="/dashboard" element={<SidebarLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="products" element={<Products />} />

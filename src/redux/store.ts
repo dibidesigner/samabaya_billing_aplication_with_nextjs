@@ -15,6 +15,7 @@ import storedetail from "../redux/websitedataSlice"
 import getStoreDetails from "../redux/websitedataSlice"
 import { useDispatch, useSelector } from 'react-redux'
 import type { TypedUseSelectorHook } from 'react-redux'
+import billingsearchdata from "../redux/billing/addproductgetproduct"
 
 
 
@@ -32,7 +33,8 @@ export const store = configureStore({
     stafflistSlice,
     websitesalesreport,
     storedetail,
-    getStoreDetails
+    getStoreDetails,
+    billingsearchdata
   },
 })
 

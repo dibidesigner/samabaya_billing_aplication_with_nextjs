@@ -5,14 +5,7 @@ const Apilist={
     staffList:"/stafflist",
     websitesalereport:"/admin/websitesalesreport",
     asigndelivery:"/order/asigndelivery",
-    billingsaverecord:{
-        url:"/billing/billingRecordTemp",
-        type:"post"
-    },
-    billinglist:{
-        url:"/billing/proccessBillingList",
-        type:"post"
-    }
+    billingsaverecord:"/billing/billingRecordTemp",
+    billinglist:"/billing/proccessBillingList"
 }
-
 export default Apilist

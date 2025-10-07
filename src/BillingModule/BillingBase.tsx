@@ -2,8 +2,8 @@ import React, { useEffect,useCallback } from "react";
 import { RiQrScan2Line } from "react-icons/ri";
 import SearchProduct from "./SearchProduct";
 import { tokenSliceapicall } from "../redux/tokenSlice";
-import { useDispatch,useSelector } from "react-redux";
 import { useLiveDateTime } from "./DateTime";
+import { useAppDispatch, useAppSelector } from "../redux/store";
 
 
 
@@ -11,20 +11,15 @@ import { useLiveDateTime } from "./DateTime";
 
 export default function BillingBase(){
 
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
   const { time12h, date } = useLiveDateTime();
 
-
-
-  
   useEffect(()=>{
          dispatch(tokenSliceapicall())
     },[])
 
-  const logedadminuser = useSelector((state)=>state.tokenSlice)  
-
-
-
+  const logedadminuser = useAppSelector((state)=>state.tokenSlice)  
+ 
   const handleF2Press = useCallback((event:any) => {
         if (event.key === 'F2') {
           event.preventDefault(); 
@@ -128,37 +123,37 @@ export default function BillingBase(){
                         <tbody className="w-full py-4 overflow-hidden overflow-y-auto">
                   {
 
-                 [2,32,43,2,32,4322,3,4,3].map((item,index)=>(
+                      [2,34,34,3,43,44].map((item,index)=>(
 
-                 
-                  <tr key={index}
-                    className={` h-10 hover:bg-green-100  ${index % 2 == 0? "bg-[#F9F5F0]" : "bg-[#D9E9CF]"}`}
-                  >
-                    <td className="w-4 2xl:py-2 lg:py-1">1</td>
-                    <th
-                      scope="row"
-                      className="px-6 2xl:py-2 lg:py-1 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300 relative group"
-                      
-                    >
-                    ORD-132
-                    </th>
-                    <td className="px-6 2xl:py-2 lg:py-1 text-black relative group">
-                      Besan
-                    </td>
-                    <td className="px-6 2xl:py-2 lg:py-1 text-gray-400">iuhujb</td>
-                    <td className="px-6 2xl:py-2 lg:py-1 text-black relative group">
-                      <div>dspkf</div>
-                    
-                    </td>
-                    <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">2</td>
-                    <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">345.00/-</td>
-                    <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">00.00/-</td>
+                        
+                          <tr key={index}
+                            className={` h-10 hover:bg-green-100  ${index % 2 == 0? "bg-[#F9F5F0]" : "bg-[#D9E9CF]"}`}
+                          >
+                            <td className="w-4 2xl:py-2 lg:py-1">1</td>
+                            <th
+                              scope="row"
+                              className="px-6 2xl:py-2 lg:py-1 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300 relative group"
+                              
+                            >
+                            ORD-132
+                            </th>
+                            <td className="px-6 2xl:py-2 lg:py-1 text-black relative group">
+                              Besan
+                            </td>
+                            <td className="px-6 2xl:py-2 lg:py-1 text-red-500">iuhujb</td>
+                            <td className="px-6 2xl:py-2 lg:py-1 text-gray-700 relative group">
+                              <div>dspkf</div>
+                            
+                            </td>
+                            <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">2</td>
+                            <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">345.00/-</td>
+                            <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">00.00/-</td>
 
-                   
-                   
-                   
-                  </tr>
-                  ))
+                          
+                          
+                          
+                          </tr>
+                          ))
 
                     }
                

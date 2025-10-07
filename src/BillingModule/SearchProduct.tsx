@@ -2,9 +2,16 @@ import { useEffect, useState, useRef } from "react";
 import axiosInstance from "../redux/api/apiUrl";
 import { useNavigate } from "react-router-dom";
 import { CiSearch } from "react-icons/ci";
+import { useAppDispatch } from "../redux/store";
+import { callbilling } from "../redux/billing/addproductgetproduct";
+
 
 export default function SearchProduct() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch()
+
+
+
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [searchedProduct, setSearchProduct] = useState<any[]>([]);
@@ -12,15 +19,15 @@ export default function SearchProduct() {
   const [openDropdown, setOpenDropdown] = useState(false);
   const [productId, setProductId] = useState("");
 
+  
+
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  // 🕒 Debounce input
   useEffect(() => {
     const handler = setTimeout(() => setDebouncedQuery(query), 500);
     return () => clearTimeout(handler);
   }, [query]);
 
-  // 🔍 Fetch products
   useEffect(() => {
     if (!debouncedQuery.trim()) {
       setSearchProduct([]);
@@ -46,7 +53,7 @@ export default function SearchProduct() {
     fetchData();
   }, [debouncedQuery]);
 
-  // ⛔ Close dropdown on outside click
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -61,7 +68,6 @@ export default function SearchProduct() {
       document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // ✅ Navigate
   const handleSearch = () => {
     if (productId) {
       navigate(`/pages/ProductDetails/${productId}`);
@@ -72,7 +78,7 @@ export default function SearchProduct() {
 
   return (
     <div className="relative" ref={wrapperRef}>
-      {/* Search Input */}
+      
       <div className="w-60 h-9 bg-white pl-4 ml-8 placeholder:text-xs rounded-md border border-gray-300 focus:ring-1 focus:ring-green-500 focus:outline-none relative">
             <input
             type="text"
@@ -89,13 +95,12 @@ export default function SearchProduct() {
             className="w-full focus:outline-none text-sm h-full"
             
         />
-        <div className="absolute -translate-y-1/2 top-1/2 right-4 text-gray-500">
-          <CiSearch />
+        <div className="absolute -translate-y-1/2 top-1/2 right-4 text-gray-500" >
+          add
         </div>
       </div>
       
 
-      {/* Dropdown Results */}
       {openDropdown && (
         <div className="absolute w-full mt-1 max-h-64 overflow-y-auto z-50 bg-white px-4 text-sm shadow-lg rounded-md border border-gray-200">
           {loading ? (

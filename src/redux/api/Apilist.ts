@@ -7,6 +7,7 @@ const Apilist={
     asigndelivery:"/order/asigndelivery",
     billingsaverecord:"/billing/billingRecordTemp",
     billinglist:"/billing/proccessBillingList",
-    singleProduct:"/website/singleproduct"
+    singleProduct:"/website/singleproduct",
+    customerinformation:"/billing/customerinformation"
 }
 export default Apilist

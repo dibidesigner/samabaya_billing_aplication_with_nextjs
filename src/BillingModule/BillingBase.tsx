@@ -6,6 +6,14 @@ import { useLiveDateTime } from "./DateTime";
 import { useAppDispatch, useAppSelector } from "../redux/store";
 import axiosInstance from "../redux/api/apiUrl";
 import Apilist from "../redux/api/Apilist";
+import { IoSearchSharp } from "react-icons/io5";
+import { toast, ToastContainer } from 'react-toastify';
+import { IoMdArrowDropdown } from "react-icons/io";
+import { FiMinus } from "react-icons/fi";
+import { ImArrowRight } from "react-icons/im";
+import { IoDocumentAttachOutline } from "react-icons/io5";
+import Loader from "./Loader";
+import { IoClose } from "react-icons/io5";
 
 
 
@@ -18,7 +26,29 @@ export default function BillingBase(){
   const { time12h, date } = useLiveDateTime();
 
   const [product,setProduct] = useState({})
+
+  const [buyerName,setBuyerName] = useState("")
+  const [buyerMo,setBuyerMo] = useState("")
+
+  const [customerDetails, setCustomerDetails] = useState({})
+
+  const [clientMoney,setClientMoney] = useState("")
+  const [totalMoney,setTotalMoney] = useState(0)
+  const [returnAmount,setReturnAmount] = useState(0)
+  const [calculate,setCalculate] = useState(false)
+  const [todayRecord,setTodayRecord] = useState([])
+  const [todayDataLoading,setTodayDataLoading] = useState(false)
+  const [todaylist,setTodayList] = useState(false)
+
+  useEffect(()=>{
  
+      setReturnAmount(
+       Number(clientMoney) - Number(totalMoney)
+      ) 
+  },[clientMoney])
+  
+  
+
 
   useEffect(()=>{
          dispatch(tokenSliceapicall())
@@ -44,9 +74,20 @@ export default function BillingBase(){
 
   const {billingdata} = useAppSelector((state)=>state?.billingsearchdata) || {}
 
+  
+
+
+  const totalPrice = billingdata.reduce((accumulator, currentItem) => {
+      return accumulator + currentItem.price; 
+    }, 0);
+
+  useEffect(()=>{
+     setTotalMoney(totalPrice)
+  },[billingdata])  
+
   const viewProduct=async(itemid:any)=>{
        try {
-         if (!itemid) return;
+        if (!itemid) return;
   
         const { data } = await axiosInstance.post(`${Apilist.singleProduct}`,itemid);
         setProduct(data?.singleoproduct);
@@ -56,7 +97,35 @@ export default function BillingBase(){
        }
   }
 
-  
+  const getCustomerInformation=async()=>{
+    try {
+      if(!buyerMo){
+        toast.error('Please enter mobile no');
+        return;
+      }
+      const res = await axiosInstance.post(Apilist.customerinformation, buyerMo)
+      setCustomerDetails(res?.data?.customerinformation)
+    } catch (error) {
+      toast.error('Internal Error, Please Try later....');
+    }
+  }
+
+
+  const getTodayOrderRecord =async()=>{
+    try {
+      setTodayDataLoading(true)
+      const res = await axiosInstance.get(Apilist.customerinformation)
+      setTodayRecord(res?.data?.todayRecords)
+      setTodayDataLoading(false)
+    } catch (error) {
+      toast.error('Internal Error, Please Try later....');
+      setTodayDataLoading(false)
+    }
+    finally{
+      setTodayDataLoading(false)
+    }
+  }
+
  
 
 
@@ -66,20 +135,75 @@ export default function BillingBase(){
  
 
     return(
-        <div className="w-full flex flex-col justify-start h-screen items-centers bg-[#F0E4D3]">
-         
+        <div className="w-full flex flex-col justify-start h-screen items-centers bg-[#F0E4D3] relative">
+          <ToastContainer />
+          {
+            calculate &&
+
+            <div className="absolute left-[30%] bottom-[30%] flex justify-center items-center">
+              <div className="flex flex-col justify-center items-center gap-5 py-5 px-20 bg-[#273F4F] shadow-md text-white">
+                <div className="w-full flex flex-row justify-center items-center gap-6">
+                  <div className="w-32 h-10 border border-gray-500 rounded-sm">
+                     <input type="text" placeholder="00.00/-" onChange={(e)=>setClientMoney(e.target.value)} className="w-full h-full  rounded-sm pl-5 focus:outline-none focus:border-none"/>
+                  </div>
+                  <div><FiMinus /></div>
+                  <div>{totalMoney}.00/-</div>
+                  <div>=</div>
+                  <div className="text-2xl">{returnAmount}.00/-</div>
+                </div>
+                <div className="flex flex-row justify-center items-center gap-3">
+                   <div className="px-6 py-2 bg-[#7B4019] rounded-sm inline-flex justify-center items-center text-white cursor-pointer" onClick={()=>setCalculate(false)}>Close</div>
+                   <div className="px-6 py-2 bg-[#FFECC0] rounded-sm inline-flex justify-center items-center text-black cursor-pointer">Sale Now</div>
+                </div>
+              </div>
+              
+            </div>
+
+          }
+          
           <div className="w-full py-2 bg-[#273F4F] text-white flex flex-row justify-start px-3 text-sm gap-10">
             <div className="flex flex-row justify-center items-center gap-3">
               <div>Customer Name :</div>
               <div>
-                  <input type="text" placeholder="Enter Customer Name"  className="w-56 h-7 focus:outline-none pl-4 placeholder:text-xs bg-white text-black rounded-sm"/>
+                  <input type="text" placeholder="Enter Customer Name" value={customerDetails?.fullname} onChange={(e)=>setBuyerName(e.target.value)}  className="w-56 h-7 focus:outline-none pl-4 placeholder:text-xs bg-white text-black rounded-sm"/>
               </div>
+              
             </div>
 
-            <div className="flex flex-row justify-center items-center gap-2 ">
+            <div className="flex flex-row justify-center items-center gap-2 relative">
              <div>Mobile No :</div>
              <div>
-                <input type="text" placeholder="Enter mobile no"  className="w-56 h-7   focus:outline-none pl-4 placeholder:text-xs bg-white text-black rounded-sm"/>
+                <input type="text" placeholder="Enter mobile no" onChange={(e)=>setBuyerMo(e.target.value)}  className="w-56 h-7   focus:outline-none pl-4 placeholder:text-xs bg-white text-black rounded-sm"/>
+             </div>
+             <div className="w-8 h-full bg-white rounded-sm text-green-600 flex justify-center items-center cursor-pointer" onClick={getCustomerInformation}>
+              <IoSearchSharp />
+             </div>
+
+             <div className="w-8 h-full bg-white rounded-sm text-green-600 flex justify-center items-center cursor-pointer" onClick={()=>{setTodayList(true),getTodayOrderRecord}}>
+                {
+                  todayDataLoading ? <Loader /> : <IoMdArrowDropdown />
+                }
+             </div>
+             <div className="w-full py-2 absolute top-[95%] z-50 flex flex-col justify-center items-end"> 
+              
+                {
+                  todaylist && 
+
+                  (
+                    todayRecord.length <= 0 ?
+                    <div className="w-[79%]   flex flex-row gap-2 justify-center items-center text-black">
+                        <div className="w-full h-8 bg-white inline-flex justify-center items-center">No Orders</div><div className="w-12 h-8 bg-white inline-flex justify-center items-center cursor-pointer" onClick={()=>setTodayList(false)}><IoClose /></div>
+                    </div>
+
+                    :
+
+                    <div className="w-[79%] h-32 bg-white ">
+
+                    </div>
+                  )
+                }
+                  
+                
              </div>
            </div>
 
@@ -125,10 +249,10 @@ export default function BillingBase(){
             <div className="col-span-2"></div>
           </div>
           <div className="w-full grid grid-cols-12 h-[80%] p-1">
-            <div className="2xl:col-span-10 lg:col-span-9 h-full border bg-white border-gray-200">
+            <div className="2xl:col-span-10 lg:col-span-9 h-full border bg-white border-gray-200" onClick={()=>setProduct({})}>
 
 
-              <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+              <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400" >
                         <thead className="w-full text-xs text-white   bg-gradient-to-r from-[#064232] to-[#0a6f52]">
                           <tr className="text-xs">
                             <th scope="col" className="p-2">#</th>
@@ -150,14 +274,14 @@ export default function BillingBase(){
                       billingdata.map((item,index)=>(
 
                         
-                          <tr key={index}
-                            className={` h-10 hover:bg-green-100  ${index % 2 == 0? "bg-[#F9F5F0]" : "bg-[#D9E9CF]"}`}
+                          <tr key={index} onClick={()=>viewProduct(item?._id)}
+                            className={` h-10 hover:bg-green-100  ${index % 2 == 0? "bg-[#F9F5F0]" : "bg-[#D9E9CF]"} ${item?._id == product._id && "border border-green-400 bg-green-100"} `}
                           >
-                            <td className="w-4 2xl:py-2 lg:py-1">{index + 1}</td>
+                            <td className="w-4 2xl:py-2 lg:py-1 flex justify-center items-center">{index + 1}</td>
                             <th
                               scope="row"
-                              className="px-6 2xl:py-2 lg:py-1 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300 relative group"
-                              onClick={()=>viewProduct(item?._id)}
+                              className="px-6 2xl:py-2 lg:py-1 font-medium whitespace-nowrap  text-black cursor-pointer  relative group"
+                              
                             >
                             {item?._id}
                             </th>
@@ -173,7 +297,7 @@ export default function BillingBase(){
                             </td>
                             <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">00.00/-</td>
 
-                            <td className="px-6 2xl:py-2 lg:py-1  text-red-500 hover:text-red-600 duration-500 transition-colors cursor-pointer">Remove</td>
+                            <td className="px-6 2xl:py-2 lg:py-1   duration-500 transition-colors cursor-pointer flex flex-row justify-between items-center "><div className="text-red-500 hover:text-red-600">Remove </div><div className="w-10">{item?._id == product._id && <ImArrowRight />}</div></td>
 
                           
                           
@@ -188,8 +312,19 @@ export default function BillingBase(){
 
             </div>
             <div className="2xl:col-span-2 lg:col-span-3 h-full bg-[#F9F5F0] flex flex-col justify-start items-center">
-              <div className="mt-2 lg:hidden 2xl:block mb-3">Product Details</div>
-              <div className="w-[90%] h-[270px] bg-yellow-500 lg:mt-4 2xl:mt-0 relative overflow-hidden">
+              <div className="mt-5 lg:hidden 2xl:block mb-3">Product Details</div>
+              {
+                (Object.keys(product).length) <= 0 ? 
+                <div className="w-[90%] h-[310px] bg-[#FFF0DD] flex flex-col justify-center items-center">
+                  <div>Select a Product to </div>
+                  <div>View Details</div>
+                </div> 
+                : 
+              
+
+          (
+              <div>
+                <div className="w-[90%] h-[270px] bg-yellow-500 lg:mt-4 2xl:mt-0 relative overflow-hidden">
                   <img src={product?.imageBase641} alt="Product Image" className="z-32 "/>
                   <div className="absolute z-40 top-4 left-3">
                     <div className="px-3 py-3 rounded-full bg-gray-200 inline-flex justify-center items-center">{product?.stock}</div>
@@ -219,7 +354,10 @@ export default function BillingBase(){
               <div className="w-full flex flex-row justify-center text-2xl font-semibold text-green-600 items-center px-10 mt-7">
                     {product?.price}.00/-
               </div>
+              </div>
+          )
 
+          }
               
             </div>
           </div>
@@ -227,10 +365,12 @@ export default function BillingBase(){
 
           <div className="w-full grid grid-cols-12 mt-3">
             <div className="col-span-6 flex flex-row justify-end items-center gap-3 text-sm text-white">
-              <div className="px-7 py-2 bg-[#064232] rounded-sm cursor-pointer ">Pay Cash</div>
+              <div className="px-5 py-2 bg-[#A16D28] rounded-sm cursor-pointer inline-flex flex-row justify-center items-center gap-2"><IoDocumentAttachOutline />Save Draft</div>
+              <div className="px-7 py-2 bg-[#064232] rounded-sm cursor-pointer " onClick={()=>setCalculate(true)}>Pay Cash</div>
               <div className="px-7 py-2 bg-[#154D71] rounded-sm cursor-pointer">UPI/QR/Payment Request</div>
+              
             </div>
-            <div className="col-span-4 flex flex-row justify-end items-center pr-7">Total Amount :<span className="font-semibold text-xl text-green-900">₹5426.00/-</span></div>
+            <div className="col-span-4 flex flex-row justify-end items-center pr-7">Total Amount :<span className="font-semibold text-xl text-green-900">{totalMoney}.00/-</span></div>
             <div className="col-span-2"></div>
           </div>
         </div>

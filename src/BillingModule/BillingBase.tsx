@@ -1,9 +1,12 @@
-import React, { useEffect,useCallback } from "react";
+import React, { useEffect,useCallback, useState } from "react";
 import { RiQrScan2Line } from "react-icons/ri";
 import SearchProduct from "./SearchProduct";
 import { tokenSliceapicall } from "../redux/tokenSlice";
 import { useLiveDateTime } from "./DateTime";
 import { useAppDispatch, useAppSelector } from "../redux/store";
+import axiosInstance from "../redux/api/apiUrl";
+import Apilist from "../redux/api/Apilist";
+
 
 
 
@@ -13,6 +16,9 @@ export default function BillingBase(){
 
   const dispatch = useAppDispatch()
   const { time12h, date } = useLiveDateTime();
+
+  const [product,setProduct] = useState({})
+ 
 
   useEffect(()=>{
          dispatch(tokenSliceapicall())
@@ -34,6 +40,24 @@ export default function BillingBase(){
           window.removeEventListener('keydown', handleF2Press);
         };
   }, [handleF2Press]); 
+
+
+  const {billingdata} = useAppSelector((state)=>state?.billingsearchdata) || {}
+
+  const viewProduct=async(itemid:any)=>{
+       try {
+         if (!itemid) return;
+  
+        const { data } = await axiosInstance.post(`${Apilist.singleProduct}`,itemid);
+        setProduct(data?.singleoproduct);
+      
+     } catch (error) {
+          console.log("Internal Error")
+       }
+  }
+
+  
+ 
 
 
 
@@ -111,10 +135,10 @@ export default function BillingBase(){
                             <th className="px-6 py-2">Product Id</th>
                             <th className="px-6 py-2">Product Name</th>
                             <th className="px-6 py-2">Stock</th>
-                            <th className="px-6 py-2">Product Price(₹)</th>
                             <th className="px-6 py-2">Quantity</th>
-                            <th className="px-6 py-2">Bill Price</th>
+                            <th className="px-6 py-2">Product Price(₹)</th>
                             <th className="px-6 py-2">Discount</th>
+                            <th className="px-6 py-2">Action</th>
                            
                             
                           </tr>
@@ -123,31 +147,33 @@ export default function BillingBase(){
                         <tbody className="w-full py-4 overflow-hidden overflow-y-auto">
                   {
 
-                      [2,34,34,3,43,44].map((item,index)=>(
+                      billingdata.map((item,index)=>(
 
                         
                           <tr key={index}
                             className={` h-10 hover:bg-green-100  ${index % 2 == 0? "bg-[#F9F5F0]" : "bg-[#D9E9CF]"}`}
                           >
-                            <td className="w-4 2xl:py-2 lg:py-1">1</td>
+                            <td className="w-4 2xl:py-2 lg:py-1">{index + 1}</td>
                             <th
                               scope="row"
                               className="px-6 2xl:py-2 lg:py-1 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300 relative group"
-                              
+                              onClick={()=>viewProduct(item?._id)}
                             >
-                            ORD-132
+                            {item?._id}
                             </th>
                             <td className="px-6 2xl:py-2 lg:py-1 text-black relative group">
-                              Besan
+                              {item?.productName}
                             </td>
-                            <td className="px-6 2xl:py-2 lg:py-1 text-red-500">iuhujb</td>
-                            <td className="px-6 2xl:py-2 lg:py-1 text-gray-700 relative group">
-                              <div>dspkf</div>
+                            <td className="px-6 2xl:py-2 lg:py-1 text-red-500">{item?.stock}</td>
                             
+                            <td className="px-6 2xl:py-2 lg:py-1 font-semibold ">{item?.quantity}</td>
+                            
+                            <td className="px-6 2xl:py-2 lg:py-1 text-gray-700 relative group">
+                              <div>{item?.price}/-</div>
                             </td>
-                            <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">2</td>
-                            <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">345.00/-</td>
                             <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">00.00/-</td>
+
+                            <td className="px-6 2xl:py-2 lg:py-1  text-red-500 hover:text-red-600 duration-500 transition-colors cursor-pointer">Remove</td>
 
                           
                           
@@ -162,10 +188,39 @@ export default function BillingBase(){
 
             </div>
             <div className="2xl:col-span-2 lg:col-span-3 h-full bg-[#F9F5F0] flex flex-col justify-start items-center">
-              <div className="mt-2 lg:hidden 2xl:block">Product Details</div>
-              <div className="w-[90%] h-[300px] bg-yellow-500 lg:mt-4 2xl:mt-0">
-
+              <div className="mt-2 lg:hidden 2xl:block mb-3">Product Details</div>
+              <div className="w-[90%] h-[270px] bg-yellow-500 lg:mt-4 2xl:mt-0 relative overflow-hidden">
+                  <img src={product?.imageBase641} alt="Product Image" className="z-32 "/>
+                  <div className="absolute z-40 top-4 left-3">
+                    <div className="px-3 py-3 rounded-full bg-gray-200 inline-flex justify-center items-center">{product?.stock}</div>
+                    
+                  </div>
+                  <div className="absolute z-40 top-4 right-4">
+                   
+                    <div>
+                      {
+                        !product?.availability && <div>Not Available</div> 
+                      }
+                    </div>
+                  </div>
               </div>
+              <div className="w-full flex flex-col justify-center items-start px-10 mt-9 py-2">
+                    <div>Product Name : </div>
+                    <div className="font-semibold">{product?.productName}</div>
+              </div>
+
+              <div className="w-full flex flex-col justify-center items-start px-10 py-3">
+                    <div>Product Category : </div>
+                    <div className="font-semibold">{product?.productCategory}</div>
+              </div>
+              <div className="w-full flex flex-row justify-start items-center px-10">
+                    Quantity : <span className="font-semibold">{product?.quantity} {product?.productUnit}</span>
+              </div>
+              <div className="w-full flex flex-row justify-center text-2xl font-semibold text-green-600 items-center px-10 mt-7">
+                    {product?.price}.00/-
+              </div>
+
+              
             </div>
           </div>
           

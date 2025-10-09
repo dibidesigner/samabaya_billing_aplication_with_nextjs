@@ -1,25 +1,31 @@
 import { useEffect, useState, useRef } from "react";
 import axiosInstance from "../redux/api/apiUrl";
 import { useNavigate } from "react-router-dom";
-import { CiSearch } from "react-icons/ci";
+import { FaPlus } from "react-icons/fa";
 import { useAppDispatch } from "../redux/store";
 import { callbilling } from "../redux/billing/addproductgetproduct";
 
 
+interface Product {
+  _id: string;
+  productName: string;
+  stock: number;
+}
+
 export default function SearchProduct() {
   const navigate = useNavigate();
-  const dispatch = useAppDispatch()
-
+  const dispatch = useAppDispatch();
 
 
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [searchedProduct, setSearchProduct] = useState<any[]>([]);
+  const [searchedProduct, setSearchProduct] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(false);
-  const [productId, setProductId] = useState("");
 
   
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -28,23 +34,24 @@ export default function SearchProduct() {
     return () => clearTimeout(handler);
   }, [query]);
 
+ 
   useEffect(() => {
     if (!debouncedQuery.trim()) {
-      setSearchProduct([]);
       setOpenDropdown(false);
       return;
     }
 
     const fetchData = async () => {
       setLoading(true);
+      
       try {
-        const response = await axiosInstance.get(
+        const response = await axiosInstance.get<Product[]>(
           `/productsearch?q=${debouncedQuery}`
         );
         setSearchProduct(response.data);
         setOpenDropdown(true);
       } catch (error) {
-        console.error("Error fetching products:", error);
+        setSearchProduct([]); 
       } finally {
         setLoading(false);
       }
@@ -52,6 +59,9 @@ export default function SearchProduct() {
 
     fetchData();
   }, [debouncedQuery]);
+
+
+
 
 
   useEffect(() => {
@@ -68,61 +78,105 @@ export default function SearchProduct() {
       document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+
+  const handleProductSelect = (product: Product) => {
+    setQuery(product.productName); 
+    setSelectedProductId(product._id); 
+    setSelectedProduct(product); 
+    setOpenDropdown(false); 
+  };
+
+
   const handleSearch = () => {
-    if (productId) {
-      navigate(`/pages/ProductDetails/${productId}`);
-    } else if (query.trim()) {
+    if (selectedProductId) {
+      navigate(`/pages/ProductDetails/${selectedProductId}`);
+    } 
+ 
+    else if (query.trim()) {
       navigate(`/pages/Search?query=${encodeURIComponent(query)}`);
+    }
+    setOpenDropdown(false); 
+  };
+
+
+
+  const handleAddToBilling = () => {
+    if (selectedProductId) {
+      dispatch(callbilling(selectedProductId));
+      setQuery("");
+      setSelectedProductId(null);
+      setSelectedProduct(null);
+      setSearchProduct([]);
+      setOpenDropdown(false);
+    } else {
+      alert("Please select a product from the dropdown or perform a search.");
     }
   };
 
+  
+  // --- Render ---
   return (
     <div className="relative" ref={wrapperRef}>
-      
-      <div className="w-60 h-9 bg-white pl-4 ml-8 placeholder:text-xs rounded-md border border-gray-300 focus:ring-1 focus:ring-green-500 focus:outline-none relative">
-            <input
-            type="text"
-            value={query}
-            onChange={(e) => {
+      {/* Search Input Container */}
+      <div className={`w-60 h-9 bg-white pl-4 ml-8 rounded-md border focus:ring-1 focus:ring-green-500 focus:outline-none relative ${selectedProductId ? 'border-green-500' : 'border-gray-300'}`}>
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => {
             setQuery(e.target.value);
-            setProductId("");
-            }}
-            onFocus={() => query && setOpenDropdown(true)}
-            onKeyDown={(e) => {
+            setSelectedProductId(null); 
+            setSelectedProduct(null);
+          }}
+          // Open dropdown only if there is a query on focus
+          onFocus={() => query && searchedProduct.length > 0 && setOpenDropdown(true)}
+          onKeyDown={(e) => {
+            // Perform search action on Enter key press
             if (e.key === "Enter") handleSearch();
-            }}
-            placeholder="Search Product "
-            className="w-full focus:outline-none text-sm h-full"
-            
+          }}
+          placeholder="Search Product "
+          className="w-[calc(100%-35px)] focus:outline-none text-sm h-full"
         />
-        <div className="absolute -translate-y-1/2 top-1/2 right-4 text-gray-500" >
-          add
+        
+        {/* Action Button/Icon Container */}
+        <div className="absolute -translate-y-1/2 top-1/2 right-0 flex items-center h-full">
+          {/* Add to Billing Button/Icon */}
+          <button
+            onClick={handleAddToBilling}
+            // Only enable the button if a product has been selected
+            disabled={!selectedProductId}
+            className={`w-9 h-full flex items-center justify-center transition-colors duration-200 ${
+              selectedProductId 
+                ? "text-white bg-green-500 hover:bg-green-600 rounded-r-md cursor-pointer" 
+                : "text-gray-400 bg-gray-100 cursor-not-allowed rounded-r-md"
+            }`}
+            title={selectedProductId ? `Add ${selectedProduct?.productName} to billing` : "Select a product to add"}
+          >
+            <FaPlus size={14} />
+          </button>
         </div>
       </div>
       
-
+      {/* Dropdown Container */}
       {openDropdown && (
-        <div className="absolute w-full mt-1 max-h-64 overflow-y-auto z-50 bg-white px-4 text-sm shadow-lg rounded-md border border-gray-200">
+        <div 
+          className="absolute w-60 mt-1 max-h-64 overflow-y-auto z-50 bg-white ml-8 text-sm shadow-lg rounded-md border border-gray-200"
+        >
           {loading ? (
             <div className="py-3 text-center text-gray-500">Searching...</div>
           ) : searchedProduct.length > 0 ? (
             searchedProduct.map((item, index) => (
               <div
                 key={item._id || index}
-                className="w-full border-b border-gray-100 py-2 hover:bg-gray-50 cursor-pointer flex justify-between"
-                onClick={() => {
-                  setQuery(item.productName);
-                  setProductId(item._id);
-                  setOpenDropdown(false);
-                }}
+                className="w-full border-b border-gray-100 px-4 py-2 hover:bg-gray-50 cursor-pointer flex justify-between items-center"
+                onClick={() => handleProductSelect(item)}
               >
-                <span>{item.productName}</span>
+                <span className="truncate pr-2">{item.productName}</span>
                 <span
-                  className={`text-xs ml-2 ${
-                    item.stock <= 0 ? "text-red-500" : "text-gray-500"
+                  className={`text-xs flex-shrink-0 ${
+                    item.stock <= 0 ? "text-red-500 font-medium" : "text-gray-500"
                   }`}
                 >
-                  {item.stock <= 0 ? "Out of Stock" : `${item.stock}`}
+                  {item.stock <= 0 ? "Out of Stock" : `Stock: ${item.stock}`}
                 </span>
               </div>
             ))

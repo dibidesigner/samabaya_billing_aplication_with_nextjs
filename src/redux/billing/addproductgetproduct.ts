@@ -43,7 +43,14 @@ const billingsaveSlice = createSlice({
     reducers: {
         clearBillingData: (state) => {
             state.billingdata = [];
-        }
+        },
+        removeProductFromBilling: (state, action: PayloadAction<string>) => {
+            const productIdToRemove = action.payload;
+            state.billingdata = state.billingdata.filter(
+                (item) => item._id !== productIdToRemove
+            );
+        },
+
     },
     extraReducers: (builder) => {
         builder
@@ -63,6 +70,6 @@ const billingsaveSlice = createSlice({
     },
 });
 
-export const { clearBillingData } = billingsaveSlice.actions;
+export const { clearBillingData,removeProductFromBilling } = billingsaveSlice.actions;
 
 export default billingsaveSlice.reducer;

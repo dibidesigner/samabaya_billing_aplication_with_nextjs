@@ -14,6 +14,7 @@ import { ImArrowRight } from "react-icons/im";
 import { IoDocumentAttachOutline } from "react-icons/io5";
 import Loader from "./Loader";
 import { IoClose } from "react-icons/io5";
+import { removeProductFromBilling,clearBillingData }  from "../redux/billing/addproductgetproduct";
 
 
 
@@ -126,6 +127,18 @@ export default function BillingBase(){
     }
   }
 
+  const handleRemoveProduct = (productIdToRemove:string) => {
+    dispatch(removeProductFromBilling(productIdToRemove));
+};
+
+const cancelBilling=()=>{
+   dispatch(clearBillingData())
+   setCustomerDetails({})
+   setProduct({})
+   setBuyerMo("")
+   setBuyerName("")
+}
+
  
 
 
@@ -140,7 +153,7 @@ export default function BillingBase(){
           {
             calculate &&
 
-            <div className="absolute left-[30%] bottom-[30%] flex justify-center items-center">
+            <div className="absolute left-[30%] bottom-[30%] flex justify-center items-center z-50">
               <div className="flex flex-col justify-center items-center gap-5 py-5 px-20 bg-[#273F4F] shadow-md text-white">
                 <div className="w-full flex flex-row justify-center items-center gap-6">
                   <div className="w-32 h-10 border border-gray-500 rounded-sm">
@@ -239,11 +252,11 @@ export default function BillingBase(){
           </div>
           <div className="w-full grid grid-cols-12 py-2">
             <div className="col-span-10 flex flex-row justify-end items-center">
-              <div className="px-6 py-2 bg-[#FDAAAA] mr-5 text-xs rounded-md text-black cursor-pointer flex flex-row justify-center items-center gap-2">Cancel</div>
+              <div className="px-6 py-2 bg-[#FDAAAA] hover:bg-[#ec8686] duration-500 transition-colors mr-5 text-xs rounded-md text-black cursor-pointer flex flex-row justify-center items-center gap-2" onClick={cancelBilling}>Cancel</div>
 
-              <div className="px-6 py-2 bg-[#4FB7B3] mr-5 text-xs rounded-md text-black cursor-pointer flex flex-row justify-center items-center gap-2">Create New Bill</div>
+              <div className="px-6 py-2 bg-[#4FB7B3] hover:bg-[#389794] duration-500 transition-colors mr-5 text-xs rounded-md text-black cursor-pointer flex flex-row justify-center items-center gap-2" onClick={cancelBilling}>Create New Bill</div>
 
-              <div className="px-6 py-2 bg-[#B6CEB4] text-xs rounded-md text-black cursor-pointer flex flex-row justify-center items-center gap-2"><RiQrScan2Line size={18}/>Scan Product</div>
+              <div className="px-6 py-2 bg-[#B6CEB4] hover:bg-[#72aa6d] duration-500 transition-colors text-xs rounded-md text-black cursor-pointer flex flex-row justify-center items-center gap-2"><RiQrScan2Line size={18}/>Scan Product</div>
               <SearchProduct />
             </div>
             <div className="col-span-2"></div>
@@ -274,30 +287,30 @@ export default function BillingBase(){
                       billingdata.map((item,index)=>(
 
                         
-                          <tr key={index} onClick={()=>viewProduct(item?._id)}
+                          <tr key={index} 
                             className={` h-10 hover:bg-green-100  ${index % 2 == 0? "bg-[#F9F5F0]" : "bg-[#D9E9CF]"} ${item?._id == product._id && "border border-green-400 bg-green-100"} `}
                           >
                             <td className="w-4 2xl:py-2 lg:py-1 flex justify-center items-center">{index + 1}</td>
                             <th
-                              scope="row"
-                              className="px-6 2xl:py-2 lg:py-1 font-medium whitespace-nowrap  text-black cursor-pointer  relative group"
+                              scope="row" onClick={()=>viewProduct(item?._id)}
+                              className="px-6 2xl:py-2 lg:py-1 font-medium whitespace-nowrap  text-black hover:text-green-700 cursor-pointer  relative group"
                               
                             >
                             {item?._id}
                             </th>
-                            <td className="px-6 2xl:py-2 lg:py-1 text-black relative group">
-                              {item?.productName}
+                            <td className="px-6 2xl:py-2 lg:py-1 text-black relative group hover:text-green-700 cursor-pointer" onClick={()=>viewProduct(item?._id)}>
+                              {item?.productName} 
                             </td>
                             <td className="px-6 2xl:py-2 lg:py-1 text-red-500">{item?.stock}</td>
                             
-                            <td className="px-6 2xl:py-2 lg:py-1 font-semibold ">{item?.quantity}</td>
+                            <td className="px-6 2xl:py-2 lg:py-1 font-semibold ">{item?.quantity}{"  "}{item?.productUnit}</td>
                             
                             <td className="px-6 2xl:py-2 lg:py-1 text-gray-700 relative group">
-                              <div>{item?.price}/-</div>
+                              <div>{item?.price}.00/-</div>
                             </td>
                             <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">00.00/-</td>
 
-                            <td className="px-6 2xl:py-2 lg:py-1   duration-500 transition-colors cursor-pointer flex flex-row justify-between items-center "><div className="text-red-500 hover:text-red-600">Remove </div><div className="w-10">{item?._id == product._id && <ImArrowRight />}</div></td>
+                            <td className="px-6 2xl:py-2 lg:py-1   duration-500 transition-colors cursor-pointer flex flex-row justify-between items-center "><div className="text-red-500 hover:text-red-600" onClick={()=>handleRemoveProduct(item?._id)}>Remove </div><div className="w-10">{item?._id == product._id && <ImArrowRight />}</div></td>
 
                           
                           
@@ -365,9 +378,9 @@ export default function BillingBase(){
 
           <div className="w-full grid grid-cols-12 mt-3">
             <div className="col-span-6 flex flex-row justify-end items-center gap-3 text-sm text-white">
-              <div className="px-5 py-2 bg-[#A16D28] rounded-sm cursor-pointer inline-flex flex-row justify-center items-center gap-2"><IoDocumentAttachOutline />Save Draft</div>
-              <div className="px-7 py-2 bg-[#064232] rounded-sm cursor-pointer " onClick={()=>setCalculate(true)}>Pay Cash</div>
-              <div className="px-7 py-2 bg-[#154D71] rounded-sm cursor-pointer">UPI/QR/Payment Request</div>
+              <div className="px-5 py-2 bg-[#A16D28] hover:bg-[#835417]  duration-500 transition-colors rounded-sm cursor-pointer inline-flex flex-row justify-center items-center gap-2"><IoDocumentAttachOutline />Save Draft</div>
+              <div className="px-7 py-2 bg-[#064232] hover:bg-[#032c21] duration-500 transition-colors rounded-sm cursor-pointer " onClick={()=>setCalculate(true)}>Pay Cash</div>
+              <div className="px-7 py-2 bg-[#154D71] hover:bg-[#0c3650] duration-500 transition-colors rounded-sm cursor-pointer">UPI/QR/Payment Request</div>
               
             </div>
             <div className="col-span-4 flex flex-row justify-end items-center pr-7">Total Amount :<span className="font-semibold text-xl text-green-900">{totalMoney}.00/-</span></div>

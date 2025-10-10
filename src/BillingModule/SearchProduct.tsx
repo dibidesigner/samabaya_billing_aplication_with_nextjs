@@ -134,7 +134,7 @@ export default function SearchProduct() {
             if (e.key === "Enter") handleSearch();
           }}
           placeholder="Search Product "
-          className="w-[calc(100%-35px)] focus:outline-none text-sm h-full"
+          className="w-[calc(100%-35px)] focus:outline-none  text-sm h-full"
         />
         
         {/* Action Button/Icon Container */}

@@ -44,11 +44,13 @@ const billingsaveSlice = createSlice({
         clearBillingData: (state) => {
             state.billingdata = [];
         },
-        removeProductFromBilling: (state, action: PayloadAction<string>) => {
-            const productIdToRemove = action.payload;
-            state.billingdata = state.billingdata.filter(
-                (item) => item._id !== productIdToRemove
-            );
+        removeProductFromBilling: (state, action: PayloadAction<number>) => {
+            const indexToRemove = action.payload;
+
+
+            if (indexToRemove >= 0 && indexToRemove < state.billingdata.length) {
+                state.billingdata.splice(indexToRemove, 1);
+            }
         },
 
     },

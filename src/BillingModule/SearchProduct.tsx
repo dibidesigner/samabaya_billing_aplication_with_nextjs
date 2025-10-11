@@ -134,7 +134,7 @@ export default function SearchProduct() {
             if (e.key === "Enter") handleSearch();
           }}
           placeholder="Search Product "
-          className="w-[calc(100%-35px)] focus:outline-none  text-sm h-full"
+          className="w-[calc(100%-35px)] focus:outline-none  text-sm h-full placeholder:text-xs"
         />
         
         {/* Action Button/Icon Container */}
@@ -167,7 +167,7 @@ export default function SearchProduct() {
             searchedProduct.map((item, index) => (
               <div
                 key={item._id || index}
-                className="w-full border-b border-gray-100 px-4 py-2 hover:bg-gray-50 cursor-pointer flex justify-between items-center"
+                className={`w-full border-b border-gray-100 px-4 py-2 hover:bg-gray-50 cursor-pointer flex justify-between items-center ${item.stock <= 0 ? "pointer-events-none opacity-40" : "pointer-events-auto opacity-100"}`}
                 onClick={() => handleProductSelect(item)}
               >
                 <span className="truncate pr-2">{item.productName}</span>

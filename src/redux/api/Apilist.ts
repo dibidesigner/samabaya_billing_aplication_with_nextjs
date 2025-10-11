@@ -8,6 +8,7 @@ const Apilist={
     billingsaverecord:"/billing/billingRecordTemp",
     billinglist:"/billing/proccessBillingList",
     singleProduct:"/website/singleproduct",
-    customerinformation:"/billing/customerinformation"
+    customerinformation:"/billing/customerinformation",
+    saveDraft:"/billing/savedraft"
 }
 export default Apilist

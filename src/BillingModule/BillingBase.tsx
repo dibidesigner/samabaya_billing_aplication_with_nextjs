@@ -14,12 +14,14 @@ import { ImArrowRight } from "react-icons/im";
 import { IoDocumentAttachOutline } from "react-icons/io5";
 import Loader from "./Loader";
 import { IoClose } from "react-icons/io5";
-import { removeProductFromBilling,clearBillingData }  from "../redux/billing/addproductgetproduct";
+import { removeProductFromBilling,clearBillingData, callbilling }  from "../redux/billing/addproductgetproduct";
 import imageObj from "../imageObj";
 import { GoScreenFull } from "react-icons/go";
 import { IoMdArrowDropup } from "react-icons/io";
 import { HiOutlineCurrencyRupee } from "react-icons/hi";
 import { MdSmartphone } from "react-icons/md";
+import { CiSquarePlus } from "react-icons/ci";
+import { GoScreenNormal } from "react-icons/go";
 
 
 
@@ -48,6 +50,7 @@ export default function BillingBase(){
   const [todaylist,setTodayList] = useState(false)
   const [QRCode,setQRCode] = useState(false)
   const [scan,setScan] = useState(false)
+  const [fullscreen,setFullscreen] = useState(false)
 
 
   useEffect(()=>{
@@ -181,6 +184,21 @@ const dropdownfunction =()=>{
       },4000);
       
 }
+
+const handleFullScreen = () => {
+    const element = document.documentElement; // full page
+
+    if (!document.fullscreenElement) {
+      element.requestFullscreen().catch((err) => {
+        console.error(`Error attempting to enable full-screen mode: ${err.message}`);
+      });
+      setFullscreen(true)
+    } else {
+      document.exitFullscreen();
+      setFullscreen(false)
+    }
+  };
+
 
 
 const saveDraft=async()=>{
@@ -348,8 +366,11 @@ return(
            </div>
 
            <div className="flex flex-row justify-center items-center gap-2 text-lg">
-             <div className="cursor-pointer">
-                <GoScreenFull />
+             <div className="cursor-pointer" onClick={handleFullScreen}>
+              {
+                fullscreen ? <GoScreenNormal /> : <GoScreenFull />
+              }
+                
              </div>
            </div>
 
@@ -365,11 +386,12 @@ return(
             </div>
             <div className="col-span-2"></div>
           </div>
-          <div className="w-full grid grid-cols-12 h-[80%] p-1">
-            <div className="2xl:col-span-10 lg:col-span-9 h-full border bg-white border-gray-200 overflow-hidden z-30 relative" onClick={()=>setProduct({})}>
+          <div className="w-full grid grid-cols-12 h-[80%] p-1 ">
+            <div className="2xl:col-span-10 lg:col-span-9 h-full border bg-white border-gray-200 overflow-hidden  relative" onClick={()=>setProduct({})}>
+
               
 
-              <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 " >
+              <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400 z-20 absolute" >
                         <thead className="w-full text-xs text-white   bg-gradient-to-r from-[#064232] to-[#0a6f52]">
                           <tr className="text-xs">
                             <th scope="col" className="p-2">#</th>
@@ -392,7 +414,7 @@ return(
 
                         
                           <tr key={index} 
-                            className={` h-10 hover:bg-green-100  ${index % 2 == 0? "bg-[#F9F5F0]" : "bg-[#D9E9CF]"} ${item?._id == product._id && "border border-green-400 bg-green-100"} `}
+                            className={` h-10 hover:bg-green-100 bg-opacity-80  ${index % 2 == 0? "bg-[#F9F5F0]" : "bg-[#D9E9CF]"} ${item?._id == product._id && "border border-green-400 bg-green-100"} `}
                           >
                             <td className="w-4 2xl:py-2 lg:py-1 flex justify-center items-center">{index + 1}</td>
                             <th
@@ -414,10 +436,7 @@ return(
                             </td>
                             <td className="px-6 2xl:py-2 lg:py-1 font-semibold text-green-800">00.00/-</td>
 
-                            <td className="px-6 2xl:py-2 lg:py-1   duration-500 transition-colors cursor-pointer flex flex-row justify-between items-center "><div className="text-red-500 hover:text-red-600" onClick={()=>handleRemoveProduct(index)}>Remove </div><div className="w-10">{item?._id == product._id && <ImArrowRight />}</div></td>
-
-                          
-                          
+                            <td className="px-6 2xl:py-2 lg:py-1   duration-500 transition-colors cursor-pointer flex flex-row justify-between items-center "><div className="text-red-500 hover:text-red-600" onClick={()=>handleRemoveProduct(index)}>Remove </div><div onClick={()=>dispatch(callbilling(item._id))} title="Add this product more"><CiSquarePlus size={22} color="#4C763B"/></div><div className="w-10">{item?._id == product._id && <ImArrowRight />}</div></td>
                           
                           </tr>
                           ))
@@ -428,11 +447,16 @@ return(
 
              
               </table>
-               <div className="absolute insert-0 w-full h-auto z-10 opacity-15">
-                <img src={imageObj.bilingbgImage} alt="Billing bg Image" className="w-full h-full"/>
+              
+
+              
+              <div className="absolute  z-0 opacity-15 pointer-events-none">
+                <img
+                  src={imageObj.bilingbgImage}
+                  alt="Billing bg Image"
+                  className="w-full h-auto object-cover"
+                />
               </div>
-
-
                     
             </div>
             <div className="2xl:col-span-2 lg:col-span-3 h-full bg-[#F9F5F0] flex flex-col justify-start items-center">

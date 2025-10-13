@@ -114,10 +114,10 @@ export default function SearchProduct() {
   };
 
   
-  // --- Render ---
+ 
   return (
     <div className="relative" ref={wrapperRef}>
-      {/* Search Input Container */}
+     
       <div className={`w-60 h-9 bg-white pl-4 ml-8 rounded-md border focus:ring-1 focus:ring-green-500 focus:outline-none relative ${selectedProductId ? 'border-green-500' : 'border-gray-300'}`}>
         <input
           type="text"
@@ -127,22 +127,20 @@ export default function SearchProduct() {
             setSelectedProductId(null); 
             setSelectedProduct(null);
           }}
-          // Open dropdown only if there is a query on focus
+          
           onFocus={() => query && searchedProduct.length > 0 && setOpenDropdown(true)}
           onKeyDown={(e) => {
-            // Perform search action on Enter key press
+           
             if (e.key === "Enter") handleSearch();
           }}
           placeholder="Search Product "
           className="w-[calc(100%-35px)] focus:outline-none  text-sm h-full placeholder:text-xs"
         />
-        
-        {/* Action Button/Icon Container */}
+
         <div className="absolute -translate-y-1/2 top-1/2 right-0 flex items-center h-full">
-          {/* Add to Billing Button/Icon */}
           <button
             onClick={handleAddToBilling}
-            // Only enable the button if a product has been selected
+    
             disabled={!selectedProductId}
             className={`w-9 h-full flex items-center justify-center transition-colors duration-200 ${
               selectedProductId 
@@ -155,8 +153,7 @@ export default function SearchProduct() {
           </button>
         </div>
       </div>
-      
-      {/* Dropdown Container */}
+  
       {openDropdown && (
         <div 
           className="absolute w-60 mt-1 max-h-64 overflow-y-auto z-50 bg-white ml-8 text-sm shadow-lg rounded-md border border-gray-200"

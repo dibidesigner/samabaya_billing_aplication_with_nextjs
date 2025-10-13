@@ -28,7 +28,7 @@ const Login = () => {
       checkToken();
     }, [dispatch]);
 
-  const tokendata = useSelector((state) => state.tokenSlice); 
+  const tokendata = useSelector((state) => state?.tokenSlice); 
   const isActive = tokendata?.token?.active;  
 
   useEffect(()=>{
@@ -100,7 +100,7 @@ const Login = () => {
                 type="text"
                 value={emailOrMobile}
                 onChange={(e) => setEmailOrMobile(e.target.value)}
-                className="w-full pl-7 focus:outline-none"
+                className="w-full pl-7 focus:outline-none placeholder:text-sm"
                 placeholder="Enter email or mobile"
               />
             <div className='absolute -translate-y-1/2 top-1/2 left-1'><MdOutlineEmail /></div>
@@ -117,7 +117,7 @@ const Login = () => {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-7 focus:outline-none"
+              className="w-full pl-7 focus:outline-none placeholder:text-sm"
               placeholder="Enter password"
             />
             <div className='absolute -translate-y-1/2 top-1/2 left-0'><CiLock size={20}/></div>

@@ -9,6 +9,9 @@ const Apilist={
     billinglist:"/billing/proccessBillingList",
     singleProduct:"/website/singleproduct",
     customerinformation:"/billing/customerinformation",
-    saveDraft:"/billing/savedraft"
+    saveDraft:"/billing/savedraft",
+
+    //registration
+    registerotp:"/website/regitration/getOTPbyEmail"
 }
 export default Apilist

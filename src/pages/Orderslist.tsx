@@ -234,13 +234,18 @@ function Orderslist() {
                             )}
 
                             {/* Render other staff options, skipping current deliveryby */}
-                            {stafflist
-                              .filter((agent) => agent.fullname !== item.deliveryby)
-                              .map((agent, index) => (
+                            {stafflist.length >= 0 && 
+
+                            (stafflist
+                              .filter((agent:any) => agent.fullname !== item.deliveryby)
+                              .map((agent:any, index) => (
                                 <option key={index} value={agent.fullname}>
                                   {agent.fullname}
                                 </option>
-                              ))}
+                              )))
+
+                            }
+                            
                           </select>
 
                           : item.deliveryby 

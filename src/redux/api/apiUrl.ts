@@ -8,7 +8,7 @@ import axios from 'axios';
 // const baseURL = 'http://192.168.29.78:3000/api';
 // const baseURL = 'http://10.227.13.250:3000/api';
 // const baseURL = 'http://192.168.29.78:3000/api';
-const baseURL = 'http://192.168.3.96:3000/api';
+const baseURL = 'http://192.168.29.78:3000/api';
 
 
 

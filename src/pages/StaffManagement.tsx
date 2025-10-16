@@ -120,14 +120,14 @@ function StaffManagement() {
       setIsSubmitting(false);
     }
   };
-
+ 
   // Fetch staff on mount
   useEffect(() => {
     dispatch(staffListFetch());
   }, [dispatch]);
 
   // Get staff list state from Redux
-  const { stafflist = [], loading, error } = useSelector(
+  const { stafflist, loading, error } = useSelector(
     (state: RootState) => state.stafflistSlice
   );
 
@@ -182,9 +182,7 @@ function StaffManagement() {
           </thead>
 
           <tbody>
-            {loading ? (
-              <StaffSkeleton />
-            ) : stafflist.length === 0 ? (
+            {loading ?  (
               <tr>
                 <td colSpan={9} className="w-full text-center py-8 text-gray-400">
                   No staff members found

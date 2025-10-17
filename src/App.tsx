@@ -16,7 +16,8 @@ import ProductCategory from "./pages/ProductCategory"
 import StaffManagement from './pages/StaffManagement';
 import Analytics from './Carts/Analytics';
 import BillingBase from './BillingModule/BillingBase';
-import HomeScreen from './deliveryAgent/HomeScreen';
+import DeliveryAgent from './deliveryAgent/DeliveryAgent';
+
 
 
 
@@ -33,7 +34,7 @@ export default function App() {
 
 
         <Route path="billingmodule" element={<BillingBase />} />
-        <Route path="deliveryscreen" element={<HomeScreen />} />
+        <Route path="deliveryscreen" element={<DeliveryAgent />} />
         
         <Route path="/dashboard" element={<SidebarLayout />}>
             <Route index element={<Dashboard />} />

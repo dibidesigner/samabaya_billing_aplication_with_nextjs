@@ -41,7 +41,6 @@ function Orderslist() {
   const {stafflist} = useSelector((state)=>state.stafflistSlice)
 
 
-
   const asingdelivery=async(e,itemid)=>{
     
       try {
@@ -227,22 +226,40 @@ function Orderslist() {
                             )}
 
                             {/* Placeholder if nothing assigned */}
-                            {!item.deliveryby && (
+                            {
+                              stafflist.length >= 0 ? 
+                              (!item.deliveryby && (
                               <option value="" disabled>
                                 Select Staff
                               </option>
-                            )}
+                            ))
+                            :
+                              (
+                                    <option>
+                                      No Staff Available
+                                    </option>
+                                  )
+                            }
+                            
 
                             {/* Render other staff options, skipping current deliveryby */}
-                            {stafflist.length >= 0 && 
+                            {stafflist.length >= 0 ? 
 
-                            (stafflist
-                              .filter((agent:any) => agent.fullname !== item.deliveryby)
-                              .map((agent:any, index) => (
-                                <option key={index} value={agent.fullname}>
-                                  {agent.fullname}
-                                </option>
-                              )))
+                                (stafflist
+                                  .filter((agent:any) => agent.fullname !== item.deliveryby)
+                                  .map((agent:any, index) => (
+                                    <option key={index} value={agent.fullname}>
+                                      {agent.fullname}
+                                    </option>
+                                  )))
+
+                                  :
+
+                                  (
+                                    <option>
+                                      No Staff Available
+                                    </option>
+                                  )
 
                             }
                             

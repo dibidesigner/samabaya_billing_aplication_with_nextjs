@@ -18,9 +18,10 @@ export default function PrivateRoute() {
   const userRole = token?.userRole;
   const isActive = token?.active; 
 
-  if(userRole != "admin" && isActive != "staff"){
-     return <Navigate to="/" replace />
-  }
+  // if(userRole !== "admin"){
+  //    return <Navigate to="/" replace />
+  // }
+
 
   if(!isActive){
      return <Navigate to="/" replace />

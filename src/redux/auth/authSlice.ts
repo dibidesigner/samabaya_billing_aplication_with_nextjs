@@ -8,6 +8,7 @@ export const loginUser = createAsyncThunk(
   async (credentials) => {
     try {
       const response = await axiosInstance.post("authentication/login", credentials);
+      console.log(response)
       return response.data; // Expecting { user: {...}, token: "..." }
     } catch (error) {
       return null

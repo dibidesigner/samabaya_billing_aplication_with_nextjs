@@ -7,7 +7,7 @@ export const websiteSalesreport = createAsyncThunk(
   "report/websiteSalesreport",
   async () => {
     const res = await axiosInstance.get(Apilist.websitesalereport);
-    return res.data.reports;
+    return res.data.reports || [];
   }
 );
 

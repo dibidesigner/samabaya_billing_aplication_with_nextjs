@@ -3,7 +3,7 @@ import axiosInstance from "../api/apiUrl";
 
 export const productListApi = createAsyncThunk("product/Productlistfetch",async ()=>{
     const res = await axiosInstance.post("admin/product/productList")
-    return res?.data?.products
+    return res?.data?.products || []
 })
 
 interface Productlist {
@@ -15,7 +15,7 @@ interface Productlist {
 
 const initialState:Productlist = {
     productloading:false,
-    productList:null
+    productList:[]
 }
 
 const productSlice = createSlice({

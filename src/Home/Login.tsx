@@ -22,22 +22,22 @@ const Login = () => {
 
   useEffect(() => {
       const checkToken = async () => {
-        await dispatch(tokenSliceapicall());
-        setLoading(false);
-      };
-      checkToken();
-    }, [dispatch]);
+            await dispatch(tokenSliceapicall());
+            setLoading(false);
+          };
+          checkToken();
+        }, [dispatch]);
 
-  const tokendata = useSelector((state) => state?.tokenSlice); 
-  const isActive = tokendata?.token?.active;  
+      const tokendata = useSelector((state) => state?.tokenSlice); 
+      const isActive = tokendata?.token?.active;  
 
-  useEffect(()=>{
-      if(isActive){
-        navigate('/dashboard');
-      }
-  },[tokendata])
+      useEffect(()=>{
+          if(isActive){
+            navigate('/dashboard');
+          }
+      },[tokendata])
 
-  const handleLogin = async (e: React.FormEvent) => {
+      const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!emailOrMobile || !password) {
@@ -55,29 +55,36 @@ const Login = () => {
       };
 
       const result = await dispatch(loginUser(payload) as any);
-
-      if((result?.payload?.user?.role) == "staff"){
-            navigate("/deliveryscreen")
-      }
-
+      console.log(result)
       if (result.meta.requestStatus === 'fulfilled') {
         const res = result.payload;
 
         if (res.success) {
+          // Check for 'staff' role first
+          if (res.user?.role === 'staff') {
+            toast.success('Login successful! Redirecting to Delivery Screen.');
+            navigate('/deliveryscreen');
+            return; // <-- ESSENTIAL: Stop execution for staff users
+          } 
+          
+          // If NOT staff (e.g., admin or regular user), navigate to dashboard
           toast.success('Login successful!');
           navigate('/dashboard'); // Change route as needed
+
         } else {
           toast.error(res.message || 'Login failed');
         }
       } else {
+        // Handle failed request status (e.g., API error)
         toast.error(result.payload?.error || 'Login failed');
       }
+
     } catch (error) {
       toast.error('Something went wrong');
     } finally {
       setLoading(false);
     }
-  };
+};
 
   return (
     <div className="flex justify-center items-center  bg-gray-100 relative">

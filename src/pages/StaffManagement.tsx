@@ -74,6 +74,13 @@ const StaffSkeleton: React.FC = () => {
 function StaffManagement() {
   const dispatch = useDispatch();
 
+
+
+  // Fetch staff on mount
+  useEffect(() => {
+    dispatch(staffListFetch());
+  }, [dispatch]);
+
   const [showForm, setShowForm] = useState<boolean>(false);
   const [fullname, setFullname] = useState<string>("");
   const [newemail, setNewEmail] = useState<string>("");
@@ -121,10 +128,7 @@ function StaffManagement() {
     }
   };
  
-  // Fetch staff on mount
-  useEffect(() => {
-    dispatch(staffListFetch());
-  }, [dispatch]);
+  
 
   // Get staff list state from Redux
   const { stafflist, loading, error } = useSelector(
@@ -177,52 +181,63 @@ function StaffManagement() {
               <th className="px-6 py-3">Contact</th>
               <th className="px-6 py-3">Email</th>
               <th className="px-6 py-3">Status</th>
+              <th className="px-6 py-3">Action</th>
               <th className="px-6 py-3">On Duty</th>
             </tr>
           </thead>
 
           <tbody>
-            {loading ?  (
-              <tr>
-                <td colSpan={9} className="w-full text-center py-8 text-gray-400">
-                  No staff members found
-                </td>
-              </tr>
-            ) : (
-              stafflist.map((staff: Staff, index: number) => (
-                <tr
-                  key={staff._id}
-                  className="bg-white border-b hover:bg-green-100 border-gray-300 transition-colors"
-                >
-                  <td className="p-4">{index + 1}</td>
-                  <td className="px-6 py-4 font-mono">{staff.username}</td>
-                  <td className="px-6 py-4 text-black font-medium">{staff.fullname}</td>
-                  <td className="px-6 py-4 text-black">{staff.gender}</td>
-                  <td className="px-6 py-4 text-gray-600">
-                    {formatDateTime(staff.createdAt)}
-                  </td>
-                  <td className="px-6 py-4">+91 {staff.mobile}</td>
-                  <td className="px-6 py-4">{staff.email}</td>
-                  <td className="px-6 py-4 text-xs">
-                    {staff.active ? (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                        Active
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                        Inactive
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-6 py-4">
-                    {staff.duty ? (
-                      <div className="w-3 h-3 rounded-full bg-green-600 mx-auto" title="On Duty" />
-                    ) : (
-                      <div className="w-3 h-3 rounded-full bg-red-600 mx-auto" title="Off Duty" />
-                    )}
+          {loading ? (
+                <tr>
+                  <td colSpan={9} className="w-full text-center py-8 text-gray-400">
+                    Loading Staff Details
                   </td>
                 </tr>
-              ))
+              ) : (
+                // FIX: Change stafflist.length >= 0 to stafflist.length > 0
+                stafflist.length > 0 ? (
+                  stafflist.map((staff: Staff, index: number) => (
+                    <tr
+                      key={staff._id}
+                      className="bg-white border-b hover:bg-green-100 border-gray-300 transition-colors"
+                    >
+                      <td className="p-4">{index + 1}</td>
+                      <td className="px-6 py-4 font-mono">{staff.username}</td>
+                      <td className="px-6 py-4 text-black font-medium">{staff.fullname}</td>
+                      <td className="px-6 py-4 text-black">{staff.gender}</td>
+                      <td className="px-6 py-4 text-gray-600">
+                        {formatDateTime(staff.createdAt)}
+                      </td>
+                      <td className="px-6 py-4">+91 {staff.mobile}</td>
+                      <td className="px-6 py-4">{staff.email}</td>
+                      <td className="px-6 py-4 text-xs">
+                        {staff.active ? (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                            Active
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                            Inactive
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-6 py-4 text-red-600 cursor-pointer">Deactive</td>
+                      <td className="px-6 py-4">
+                        {staff.duty ? (
+                          <div className="w-3 h-3 rounded-full bg-green-600 mx-auto" title="On Duty" />
+                        ) : (
+                          <div className="w-3 h-3 rounded-full bg-red-600 mx-auto" title="Off Duty" />
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={9} className="w-full text-center py-8 text-gray-400">
+                      No staff members found
+                    </td>
+                  </tr>
+              )
             )}
           </tbody>
         </table>

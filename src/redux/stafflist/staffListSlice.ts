@@ -7,7 +7,7 @@ export const staffListFetch = createAsyncThunk(
   "staff/fetch",
   async () => {
     const res = await axiosInstance.get(Apilist.staffList);
-    return res.data?.stafflist || res.data;
+    return res?.data?.stafflist || [];
   }
 );
 

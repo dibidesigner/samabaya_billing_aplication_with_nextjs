@@ -16,27 +16,29 @@ import getStoreDetails from "../redux/websitedataSlice"
 import { useDispatch, useSelector } from 'react-redux'
 import type { TypedUseSelectorHook } from 'react-redux'
 import billingsearchdata from "../redux/billing/addproductgetproduct"
+import orderrecordList from "../redux/stafflist/deliveryrecord"
 
 
 
 export const store = configureStore({
-  reducer: {
-    dashboard: dashboardReducer,
-    addproduct:productaddreducer,
-    authSlice:authSlice,
-    productListStore,
-    userList:userList,
-    orderlistReducer,
-    productcategory:categoryslice,
-    weightunit:weightunit,
-    tokenSlice,
-    stafflistSlice,
-    websitesalesreport,
-    storedetail,
-    getStoreDetails,
-    billingsearchdata
-  },
-})
+      reducer: {
+        dashboard: dashboardReducer,
+        addproduct:productaddreducer,
+        authSlice:authSlice,
+        productListStore,
+        userList:userList,
+        orderlistReducer,
+        productcategory:categoryslice,
+        weightunit:weightunit,
+        tokenSlice,
+        stafflistSlice,
+        websitesalesreport,
+        storedetail,
+        getStoreDetails,
+        billingsearchdata,
+        orderrecordList
+      },
+    })
 
 
 

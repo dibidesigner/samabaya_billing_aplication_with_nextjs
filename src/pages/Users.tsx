@@ -1,9 +1,10 @@
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { fetchUserList } from '../redux/auth/userList';
 import { useEffect, useState } from 'react';
 import { MdBlock } from 'react-icons/md';
 import axiosInstance from '../redux/api/apiUrl';
 import imageObj from '../imageObj';
+import { RiDeleteBin6Line } from "react-icons/ri";
 
 const Users = () => {
   const dispatch = useDispatch();
@@ -12,6 +13,10 @@ const Users = () => {
   const [update, setUpdate] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
+
+  const token = useSelector((state)=>state.tokenSlice) 
+
+ 
 
 
   useEffect(() => {
@@ -61,9 +66,9 @@ const Users = () => {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <div className='mr-10'>
+        {/* <div className='mr-10'>
           <div className='px-7 py-2 bg-[#D6D85D] text-black rounded-sm cursor-pointer hover:bg-blue-800 transition-colors duration-300'>Add User</div>
-        </div>
+        </div> */}
       </div>
 
       <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
@@ -76,6 +81,12 @@ const Users = () => {
             <th className="px-6 py-3">Email Id</th>
             <th className="px-6 py-3">Status</th>
             <th className="px-6 py-3">Action</th>
+            {
+                token?.token?.userRole == "developer" &&
+                  <th className="px-6 py-4">
+                     Admin
+                  </th>
+                }
           </tr>
         </thead>
         <tbody>
@@ -98,7 +109,15 @@ const Users = () => {
                 <td className={`px-6 py-4 ${user.active ? 'text-green-700' : 'text-red-700'}`}>
                   {user.active ? 'Active' : 'Inactive'}
                 </td>
-                <td className="px-6 py-4">
+                {
+                  user?.userRole == "developer" ? 
+                  <td className="px-6 py-4">
+                    Not Available
+                  </td>
+
+                  :
+                  
+                  <td className="px-6 py-4">
                   <button
                     className="font-medium flex flex-row justify-start items-center hover:underline cursor-pointer text-red-500 hover:text-red-700"
                     onClick={() => blockUser(user._id, user.active)}
@@ -113,6 +132,16 @@ const Users = () => {
                     )}
                   </button>
                 </td>
+                }
+                
+                {
+                  token?.token?.userRole == "developer" && 
+
+                  <td className="px-6 py-4 text-red-600 cursor-pointer hover:text-red-800 duration-500 transition-colors">
+                     <RiDeleteBin6Line />
+                  </td>
+                }
+                
               </tr>
             ))}
         </tbody>

@@ -5,6 +5,8 @@ import { staffListFetch } from "../redux/stafflist/staffListSlice";
 import axiosInstance from "../redux/api/apiUrl";
 import Apilist from "../redux/api/Apilist";
 import { toast } from 'react-toastify';
+import axios from "axios";
+import { useAppDispatch } from "../redux/store";
 
 
 interface Staff {
@@ -72,7 +74,7 @@ const StaffSkeleton: React.FC = () => {
 };
 
 function StaffManagement() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
 
 
@@ -107,6 +109,7 @@ function StaffManagement() {
       };
 
       const res = await axiosInstance.post(Apilist.staffList, payload);
+      console.log(res?.data)
       
       if (res.status === 201) {
         toast.success("Successfully Saved Employee");
@@ -116,13 +119,23 @@ function StaffManagement() {
         setGender("");
         setShowForm(false);
       } else {
-        toast.error("Email or Mobile No already exists");
+            if (axios.isAxiosError(error)) {
+            if (error.response) {
+              toast.error(error.response.data?.message || "Server Error");
+            } else if (error.request) {
+              toast.error("No response from server. Please try again.");
+            } else {
+              toast.error(error.message);
+            }
+          } else {
+            toast.error("Unexpected error occurred");
+          }
       }
       
       dispatch(staffListFetch());
     } catch (error: any) {
       console.error("Error adding employee:", error);
-      toast.error(error.response?.data?.message || "Failed to add employee");
+      toast.error(error?.data?.message || "Failed to add employee");
     } finally {
       setIsSubmitting(false);
     }
@@ -284,6 +297,7 @@ function StaffManagement() {
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value)}
                   disabled={isSubmitting}
+                  maxLength={10}
                 />
               </div>
               <div>

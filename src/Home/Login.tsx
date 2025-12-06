@@ -60,17 +60,15 @@ const Login = () => {
         const res = result.payload;
 
         if (res.success) {
-          // Check for 'staff' role first
-          if (res.user?.role === 'staff') {
-            toast.success('Login successful! Redirecting to Delivery Screen.');
+          if (res.user?.role =='staff') {
+            toast.success('Login successful!.');
             navigate('/deliveryscreen');
-            return; // <-- ESSENTIAL: Stop execution for staff users
-          } 
+            return;
+          } else{
+            toast.success('Login successful!');
+            navigate('/dashboard'); 
+          }
           
-          // If NOT staff (e.g., admin or regular user), navigate to dashboard
-          toast.success('Login successful!');
-          navigate('/dashboard'); // Change route as needed
-
         } else {
           toast.error(res.message || 'Login failed');
         }
@@ -87,9 +85,9 @@ const Login = () => {
 };
 
   return (
-    <div className="flex justify-center items-center  bg-gray-100 relative">
+    <div className="flex justify-center items-center lg:h-full   bg-gray-100 relative">
       <ToastContainer />
-      <div className='absolute z-40 h-full'>
+      <div className='absolute z-40 h-full lg:block hidden'>
         <img src={imageObj.loginbgimage} alt='Login Background Image' />
       </div>
       <form

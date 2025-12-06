@@ -40,7 +40,7 @@ const ItemDetails = () => {
     <tbody className="w-full py-3 overflow-hidden overflow-y-auto">
       {orderData.length > 0 ? (
         orderData.map((item, index) => (
-          <tr key={index} className="bg-white border-b border-gray-200 hover:bg-gray-50 text-black">
+          <tr key={item?._id} className="bg-white border-b border-gray-200 hover:bg-gray-50 text-black">
             <td className="px-6 py-4">
               <img src={item?.productId?.imageBase641} alt={item?.productId?.productName} className='w-16 h-auto'/>
             </td>

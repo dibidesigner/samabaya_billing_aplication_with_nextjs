@@ -105,7 +105,7 @@ const AddProduct = () => {
       }
     } catch (err) {
       console.error("Error:", err);
-      setError("Something went wrong while adding the product.");
+      setError("Something went wrong while adding the product., Image Size > 1 MB");
     } finally {
       setIsSubmitting(false);
     }

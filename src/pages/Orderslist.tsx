@@ -104,24 +104,24 @@ function Orderslist() {
       </div>
 
       <div className="relative w-full overflow-x-auto">
-        <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
-          <thead className="w-full text-xs text-white uppercase  bg-gradient-to-r from-[#064232] to-[#0a6f52]">
-            <tr>
-              <th scope="col" className="p-4">#</th>
-              <th className="px-6 py-3">Order Id</th>
-              <th className="px-6 py-3">Customer</th>
-              <th className="px-6 py-3">Ordered on</th>
-              <th className="px-6 py-3">Delivery Address</th>
-              <th className="px-6 py-3">Price</th>
-              <th className="px-6 py-3 pl-10">Delivery Status</th>
-              <th className="px-6 py-3 pl-10">Delivery Staff</th>
-              
-            </tr>
-          </thead>
+        <div className="relative w-full">
+  <div className="overflow-y-auto h-[900px]"> {/* Adjust height as needed */}
+    <table className="w-full text-sm text-left rtl:text-right text-gray-500 dark:text-gray-400">
+      <thead className="sticky top-0 z-10 text-xs text-white uppercase bg-gradient-to-r from-[#064232] to-[#0a6f52]">
+        <tr>
+          <th scope="col" className="px-6 py-3">#</th>
+          <th className="px-6 py-3">Order Id</th>
+          <th className="px-6 py-3">Customer</th>
+          <th className="px-6 py-3">Ordered on</th>
+          <th className="px-6 py-3">Delivery Address</th>
+          <th className="px-6 py-3">Price</th>
+          <th className="px-6 py-3 pl-10">Delivery Status</th>
+          <th className="px-6 py-3 pl-10">Delivery Staff</th>
+        </tr>
+      </thead>
 
-          {
-            orderloading ? 
-            <tbody>
+      {orderloading ? (
+        <tbody>
           {[...Array(6)].map((_, index) => (
             <tr key={index} className="border-b border-gray-100">
               <td className="px-3 py-4">
@@ -150,132 +150,124 @@ function Orderslist() {
               </td>
             </tr>
           ))}
-      </tbody>
-           :
+        </tbody>
+      ) : (
+        <tbody>
+          {(newOrderList || []).map((item, index) => (
+            <tr
+              key={item._id}
+              className="bg-white border-b h-12 hover:bg-green-100 border-gray-300"
+            >
+              <td className="w-4  py-1 2xl:px-6 2xl:py-3">{index + 1}</td>
+              <th
+                scope="row"
+                className="px-6 2xl:py-4 lg:py-1 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300 relative group"
+                onClick={() => itemDetails(item?._id)}
+              >
+                {!item?.orderid ? item?.productId?._id : item?.orderid}
+                <span className="text-sm text-orange-700 ml-2">
+                  ({item?.products.length})
+                </span>
 
-         ( <tbody className="w-full py-4 overflow-hidden overflow-y-auto">
-                  {(newOrderList || []).map((item, index) => (
-                    <tr
-                      key={item._id}
-                      className="bg-white border-b h-12 hover:bg-green-100 border-gray-300"
-                    >
-                      <td className="w-4 2xl:py-4 lg:py-1">{index + 1}</td>
-                      <th
-                        scope="row"
-                        className="px-6 2xl:py-4 lg:py-1 font-medium whitespace-nowrap hover:text-green-700 text-black hover:underline cursor-pointer transition-all duration-300 relative group"
-                        onClick={() => itemDetails(item?._id)}
-                      >
-                        {!item?.orderid ? item?.productId?._id : item?.orderid}<span className="text-sm text-orange-700 ml-2">({item?.products.length})</span>
-
-
-                        <div className="absolute hidden z-50 group-hover:block bg-green-700 flex flex-col justify-start items-center gap-3 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
-                          {(item?.products).map((item,index)=>(
-                            <div key={index}>
-                              <div> <span className="font-normal">{index + 1}</span>{" "}<span >{item?.productId?.productName}</span></div>
-                            </div>
-                            ))
-                          }
-                        </div>
-                      </th>
-                      <td className="px-6 2xl:py-4 lg:py-1 text-black relative group">
-                        {item?.address?.fullname}
-                        
-                        {/* Tooltip */}
-                        <div className="absolute hidden z-50 group-hover:block bg-green-700 flex flex-col justify-start items-center gap-3 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
-                          <div className="flex flex-row justify-start items-center gap-2"><IoMdCall /><div>{item?.address?.mobileno}</div></div>
-                          <div className="flex flex-row justify-start items-center gap-2"><MdOutlineEmail /><div>{item?.address?.emailid}</div></div>
-                        </div>
-                      </td>
-                      <td className="px-6 2xl:py-4 lg:py-1 text-gray-400">{formatDateTime(item.createdAt)}</td>
-                      <td className="px-6 2xl:py-4 lg:py-1 text-black relative group">
-                        {item?.address?.address} ({item?.address?.mobileno})
-                        
-                        {/* Tooltip */}
-                        <div className="absolute hidden z-50 group-hover:block bg-green-700 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
-                          {item?.address?.address}, {item?.address?.landmark}, {item?.address?.city}, , Pincode - {item?.address?.pincode}
-                        </div>
-                      </td>
-                      <td className="px-6 2xl:py-4 lg:py-1 font-semibold text-green-800">{item.totalprice}.00/-</td>
-                    
-                      <td className="px-6 2xl:py-4 lg:py-1 text-center">
-                        <span>
-                  
-                            <div className={`${
-                                  item?.status === "cancelled" 
-                                    ? "text-red-600" 
-                                    : item?.status === "pending" 
-                                      ? "text-yellow-600" 
-                                      : "text-green-800"
-                                } capitalize
-                              `}>{item?.status }</div>
-                          
-                        </span>
-                      </td>
-                      <td className="px-6 2xl:py-4 lg:py-1 text-center text-black">
-                        {
-                          item.status == "pending" ? 
-                        
-                        <select
-                            onChange={(e) => asingdelivery(e, item._id)}
-                            value={item.deliveryby || ""}
-                            className="px-2 py-1 rounded cursor-pointer"
-                          >
-                            {/* If deliveryby exists, show as first option */}
-                            {item.deliveryby && (
-                              <option value={item.deliveryby} className="text-green-600">{item.deliveryby}</option>
-                            )}
-
-                            {/* Placeholder if nothing assigned */}
-                            {
-                              stafflist.length >= 0 ? 
-                              (!item.deliveryby && (
-                              <option value="" disabled>
-                                Select Staff
-                              </option>
-                            ))
-                            :
-                              (
-                                    <option>
-                                      No Staff Available
-                                    </option>
-                                  )
-                            }
-                            
-
-                            {/* Render other staff options, skipping current deliveryby */}
-                            {stafflist.length >= 0 ? 
-
-                                (stafflist
-                                  .filter((agent:any) => agent.fullname !== item.deliveryby)
-                                  .map((agent:any, index) => (
-                                    <option key={index} value={agent.fullname}>
-                                      {agent.fullname}
-                                    </option>
-                                  )))
-
-                                  :
-
-                                  (
-                                    <option>
-                                      No Staff Available
-                                    </option>
-                                  )
-
-                            }
-                            
-                          </select>
-
-                          : item.deliveryby 
-                        }            
-                      
-                      </td>
-                    
-                    </tr>
+                <div className="absolute hidden z-50 group-hover:block bg-green-700 flex flex-col justify-start items-center gap-3 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
+                  {item?.products.map((p, idx) => (
+                    <div key={idx}>
+                      <span className="font-normal">{idx + 1}</span>{" "}
+                      <span>{p?.productId?.productName}</span>
+                    </div>
                   ))}
-                </tbody>)
+                </div>
+              </th>
 
-                }
-                        </table>
+              <td className="px-6 2xl:py-4 lg:py-1 text-black relative group">
+                {item?.address?.fullname}
+                <div className="absolute hidden z-50 group-hover:block bg-green-700 flex flex-col justify-start items-center gap-3 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
+                  <div className="flex flex-row justify-start items-center gap-2">
+                    <IoMdCall />
+                    <div>{item?.address?.mobileno}</div>
+                  </div>
+                  <div className="flex flex-row justify-start items-center gap-2">
+                    <MdOutlineEmail />
+                    <div>{item?.address?.emailid}</div>
+                  </div>
+                </div>
+              </td>
+
+              <td className="px-6 2xl:py-4 lg:py-1 text-gray-400">
+                {formatDateTime(item.createdAt)}
+              </td>
+
+              <td className="px-6 2xl:py-4 lg:py-1 text-black relative group">
+                {item?.address?.address} ({item?.address?.mobileno})
+                <div className="absolute hidden z-50 group-hover:block bg-green-700 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
+                  {item?.address?.address}, {item?.address?.landmark},{" "}
+                  {item?.address?.city}, Pincode - {item?.address?.pincode}
+                </div>
+              </td>
+
+              <td className="px-6 2xl:py-4 lg:py-1 font-semibold text-green-800">
+                {item.totalprice}.00/-
+              </td>
+
+              <td className="px-6 2xl:py-4 lg:py-1 text-center">
+                <span>
+                  <div
+                    className={`${
+                      item?.status === "cancelled"
+                        ? "text-red-600"
+                        : item?.status === "pending"
+                        ? "text-yellow-600"
+                        : "text-green-800"
+                    } capitalize`}
+                  >
+                    {item?.status}
+                  </div>
+                </span>
+              </td>
+
+              <td className="px-6 2xl:py-4 lg:py-1 text-center text-black">
+                {item.status === "pending" ? (
+                  <select
+                    onChange={(e) => asingdelivery(e, item._id)}
+                    value={item.deliveryby || ""}
+                    className="px-2 py-1 rounded cursor-pointer"
+                  >
+                    {item.deliveryby && (
+                      <option value={item.deliveryby} className="text-green-600">
+                        {item.deliveryby}
+                      </option>
+                    )}
+                    {!item.deliveryby && (
+                      <option value="" disabled>
+                        Select Staff
+                      </option>
+                    )}
+                    {stafflist.length > 0 ? (
+                      stafflist
+                        .filter(
+                          (agent) => agent.duty == true
+                        )
+                        .map((agent, index) => (
+                          <option key={index} value={agent.fullname}>
+                            {agent.fullname}
+                          </option>
+                        ))
+                    ) : (
+                      <option>No Staff Available</option>
+                    )}
+                  </select>
+                ) : (
+                  item.deliveryby
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      )}
+    </table>
+  </div>
+</div>
+
       </div>
     </>
   );

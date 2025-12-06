@@ -12,6 +12,12 @@ const Apilist={
     saveDraft:"/billing/savedraft",
 
     //registration
-    registerotp:"/website/regitration/getOTPbyEmail"
+    registerotp:"/website/regitration/getOTPbyEmail",
+
+
+    //deliveryagent
+    orderecord:"/deliveryagent/orders",
+    duty:"/deliveryagent/duty",
+    deliverystatus:"/deliveryagent/delivered"
 }
 export default Apilist

@@ -17,6 +17,7 @@ import StaffManagement from './pages/StaffManagement';
 import Analytics from './Carts/Analytics';
 import BillingBase from './BillingModule/BillingBase';
 import DeliveryAgent from './deliveryAgent/DeliveryAgent';
+import Profilepage from './deliveryAgent/Profilepage';
 
 
 
@@ -25,16 +26,16 @@ export default function App() {
   return (
     <>
     <ToastContainer />
-    <Routes>
+    <Routes> 
       <Route path="/" element={<Login />} />
+      <Route path="/deliveryscreen" element={<DeliveryAgent />} />
+      <Route path="/profilepage" element={<Profilepage />} />
 
       {/* Protected Routes */}
       <Route element={<PrivateRoute />}>
 
-
-
         <Route path="billingmodule" element={<BillingBase />} />
-        <Route path="deliveryscreen" element={<DeliveryAgent />} />
+        
         
         <Route path="/dashboard" element={<SidebarLayout />}>
             <Route index element={<Dashboard />} />

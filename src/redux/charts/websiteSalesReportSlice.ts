@@ -1,26 +1,31 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axiosInstance from "../api/apiUrl";
-import Apilist from "../api/Apilist";
+import axiosInstance from "../../apiinstance/apiUrl";
+import Apilist from "../../apiinstance/Apilist";
 
 // Async thunk
 export const websiteSalesreport = createAsyncThunk(
   "report/websiteSalesreport",
   async () => {
     const res = await axiosInstance.get(Apilist.websitesalereport);
-    return res.data.reports || [];
+    return res?.data?.allreport || [];
   }
 );
 
+type ComingDataType={
+  reports:any[],
+  salereports:any[]
+}
+
 // State type
 interface OrderListState {
-  report: any[]; 
+  report: ComingDataType | null; 
   loading: boolean;
   error: string | null;
 }
 
 // Initial state
 const initialState: OrderListState = {
-  report: [],
+  report: null,
   loading: false,
   error: null
 };

@@ -1,12 +1,13 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axiosInstance from "../api/apiUrl";
-import Apilist from "../api/Apilist";
+import axiosInstance from "../../apiinstance/apiUrl";
+import Apilist from "../../apiinstance/Apilist";
 
 // Async thunk to fetch staff list
 export const orderrecordFetch = createAsyncThunk(
   "orderrecord/fetch",
-  async () => {
-    const res = await axiosInstance.get(Apilist.orderecord);
+  async ({timefilter,status}:{timefilter:string,status:string}) => {
+    const payload = {timefilter,status}
+    const res = await axiosInstance.post(Apilist.orderecord,payload);
     return res?.data?.orderlist;
   }
 );
@@ -37,8 +38,8 @@ const orderrecordSlice = createSlice({
         state.error = null;
       })
       .addCase(orderrecordFetch.fulfilled, (state, action) => {
-        state.orderrecordloading = false;
         state.orderrecord = action.payload;
+        state.orderrecordloading = false;
       })
       .addCase(orderrecordFetch.rejected, (state, action) => {
         state.orderrecordloading = false;

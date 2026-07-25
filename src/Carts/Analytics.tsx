@@ -14,9 +14,6 @@ export default function Analytics(){
     
     const {report} = useAppSelector((state)=>state.websitesalesreport)
 
-    const websiteorder = report.filter((state)=>state.ordermode == "online")
-    const storeorder = report.filter((state)=>state.ordermode == "offline ")
-
    
 
     
@@ -24,12 +21,12 @@ export default function Analytics(){
         <>
         <div className="w-full">
             <div className="ml-5 font-semibold">Website Sales Report</div>
-            <SalesChart report={report}/>
+            <SalesChart report={report?.reports}/>
         </div>
 
         <div className="w-full">
             <div className="ml-5 font-semibold">Store Sales Report</div>
-            <SalesChart report={report}/>
+            <SalesChart report={report?.salereports}/>
         </div>
           
         </>

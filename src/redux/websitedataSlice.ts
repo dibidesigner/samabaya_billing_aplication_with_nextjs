@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import axiosInstance from "./api/apiUrl";
+import axiosInstance from "../apiinstance/apiUrl";
 
 export const saveStoreDetails = createAsyncThunk(
   "store/saveStoreDetails",
@@ -8,7 +8,7 @@ export const saveStoreDetails = createAsyncThunk(
       "/website/admincontactdetails",
       formData
     );
-    return response.data; // Ensure backend returns updated object
+    return response.data; 
   }
 );
 
@@ -37,11 +37,11 @@ const storeSlice = createSlice({
       })
       .addCase(saveStoreDetails.fulfilled, (state, action) => {
         state.loading = false;
-        state.data = { ...state.data, ...action.payload }; // merge updated fields
+        state.data = { ...state.data, ...action.payload }; 
       })
       .addCase(saveStoreDetails.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || "Something went wrong";
+
       });
 
     // Get
@@ -56,7 +56,6 @@ const storeSlice = createSlice({
       })
       .addCase(getStoreDetails.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message || "Something went wrong";
       });
   },
 });

@@ -1,25 +1,31 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axiosInstance from "../api/apiUrl";
+import axiosInstance from "../../apiinstance/apiUrl";
 
 // Thunk for fetching categories
 export const weightunit= createAsyncThunk(
   "fetch/weightunit",
   async () => {
-    const res = await axiosInstance.get("/products/addunit"); // <-- Replace with your API endpoint
+    const res = await axiosInstance.get("/products/addunit"); 
     return res.data.data;
   }
 );
 
+type DataType={
+  createdAt:string,
+  updatedAt:string,
+weightunit:number
+__v:number
+_id:string
+}
+
 interface slicetype {
-  weightunitdata: String[],
+  weightunitdata: DataType[],
   loading: boolean,
-  error: String | null
 }
 
 const initialState: slicetype = {
   weightunitdata: [],
   loading: false,
-  error: null
 };
 
 const weightunitslice = createSlice({
@@ -30,7 +36,6 @@ const weightunitslice = createSlice({
     builder
       .addCase(weightunit.pending, (state) => {
         state.loading = true;
-        state.error = null;
       })
       .addCase(weightunit.fulfilled, (state, action) => {
         state.loading = false;
@@ -38,7 +43,6 @@ const weightunitslice = createSlice({
       })
       .addCase(weightunit.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message;
       });
   }
 });

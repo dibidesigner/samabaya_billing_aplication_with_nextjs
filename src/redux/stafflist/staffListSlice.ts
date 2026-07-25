@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axiosInstance from "../api/apiUrl";
-import Apilist from "../api/Apilist";
+import axiosInstance from "../../apiinstance/apiUrl";
+import Apilist from "../../apiinstance/Apilist";
 
 // Async thunk to fetch staff list
 export const staffListFetch = createAsyncThunk(
@@ -11,21 +11,21 @@ export const staffListFetch = createAsyncThunk(
   }
 );
 
-// State type
+
 interface StaffState {
-  stafflist: any[]; // replace `any` with your staff type if possible
-  loading: boolean;
+  stafflist: any[]; 
+  stafflistloading: boolean;
   error: string | null;
 }
 
-// Initial state
+
 const initialState: StaffState = {
   stafflist: [],
-  loading: false,
+  stafflistloading: false,
   error: null,
 };
 
-// Slice
+
 const staffSlice = createSlice({
   name: "staff",
   initialState,
@@ -33,16 +33,16 @@ const staffSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(staffListFetch.pending, (state) => {
-        state.loading = true;
+        state.stafflistloading = true;
         state.error = null;
       })
       .addCase(staffListFetch.fulfilled, (state, action) => {
-        state.loading = false;
+        state.stafflistloading = false;
         state.stafflist = action.payload;
       })
       .addCase(staffListFetch.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.error.message || "Something went wrong";
+        state.stafflistloading= false;
+        state.error = "Something went wrong";
       });
   },
 });

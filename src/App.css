@@ -1,0 +1,10 @@
+body {
+  font-family: 'Roboto', sans-serif;
+}
+
+.bgimage{
+  background-image: url("./Assets/images/deliverybgimage.webp");
+  width: 100%;
+  background-repeat: no-repeat;
+  background-size: cover;
+}

@@ -1,14 +1,17 @@
-import React from 'react'
-import Carausel from './setting/Carausel'
-import StoreForm from './setting/ContactInformation'
+import ChangeThemeColor from "./Settings/ChangeThemeColor"
+import PasswordChange from "./Settings/PasswordChange"
 
-function Setting() {
-  return (
-    <div className='w-full flex flex-col justify-start items-center'>
-        <Carausel />
-        <StoreForm />
-    </div>
-  )
+
+
+const Setting =()=>{
+    return(
+        <div>
+            <PasswordChange />
+            {/* <div className="mt-8 w-[50%]">
+                <ChangeThemeColor />
+            </div> */}
+        </div>
+    )
 }
 
 export default Setting

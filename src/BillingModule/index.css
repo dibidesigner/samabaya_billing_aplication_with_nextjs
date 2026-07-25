@@ -1,0 +1,29 @@
+@media print {
+
+  body * {
+    visibility: hidden;
+  }
+
+  .bill-area, .bill-area * {
+    visibility: visible;
+  }
+
+  .bill-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 58mm;
+  }
+
+  .dummylogobody{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .dummylogo{
+    height: 10px;
+    width: auto;
+  }
+
+}

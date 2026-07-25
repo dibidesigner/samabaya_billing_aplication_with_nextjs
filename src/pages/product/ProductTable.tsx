@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { productListApi } from '../../redux/dashboardslice/productList';
-import axiosInstance from '../../redux/api/apiUrl';
-import { RiDeleteBin6Line } from "react-icons/ri";
 import { HiMiniMagnifyingGlass } from "react-icons/hi2";
 import { Link } from 'react-router-dom'
-import { LuPlus } from "react-icons/lu";
 import { useAppDispatch, useAppSelector } from '../../redux/store';
+import { MdDeleteOutline } from "react-icons/md";
+import { LiaEditSolid } from "react-icons/lia";
+import { toast} from 'react-toastify';
+import axiosInstance from '../../apiinstance/apiUrl';
+import Apilist from '../../apiinstance/Apilist';
+
 
 
 interface Product {
@@ -73,10 +76,10 @@ const SearchSkeleton = () => {
         </div>
       </div>
       <div className='flex flex-row items-center gap-2'>
-        {[...Array(3)].map((_, index) => (
+        {[...Array(2)].map((_, index) => (
           <div 
             key={index}
-            className="w-48 h-10 bg-gray-200 rounded-sm animate-pulse"
+            className="w-32 h-10 bg-gray-200 rounded-sm animate-pulse"
           ></div>
         ))}
       </div>
@@ -99,8 +102,11 @@ const ProductTable = () => {
   const { productList, productloading } = useAppSelector((state) => state.productListStore);
 
   useEffect(() => {
-    dispatch(productListApi());
-  }, []);
+    if(productList.length == 0){
+       dispatch(productListApi());
+    }
+    
+  }, [dispatch]);
 
   useEffect(() => {
     if (productList) {
@@ -145,23 +151,19 @@ const ProductTable = () => {
 
   const deleteProduct = async (prodId: string) => {
     try {
-      const res = await axiosInstance.post("/admin/product/deleteProduct", { productId: prodId });
-      setApistatus(res.status);
-      setPopup(true);
-      setTimeout(() => setPopup(false), 2000);
-      setDeleteId(false);
+      await axiosInstance.post(Apilist.deleteproduct, { productId: prodId });
+      toast.success("Successfully Deleted")
       dispatch(productListApi());
     } catch (error) {
-      console.error("Delete failed:", error);
-      setApistatus(500);
-      setPopup(true);
-      setTimeout(() => setPopup(false), 2000);
+     toast.error("Something went wrong");
+    }
+    finally{
+      setDeleteId(false);
     }
   };
 
   return (
     <div className="relative overflow-x-auto shadow-md sm:rounded-lg">
-
       <div className="absolute top-16 left-1/2 -translate-x-1/2 z-50">
         {popup && (
           apistatuscode === 200 ? (
@@ -177,21 +179,21 @@ const ProductTable = () => {
       </div>
 
       {deleteId && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="px-8 py-8 bg-white border rounded-sm flex flex-col justify-center items-center gap-5 min-w-80">
-            <div className="text-lg font-semibold">Are you sure to Delete?</div>
+        <div className="fixed inset-0 bg-opacity-50 flex items-center justify-center z-50">
+          <div className="px-20 py-10 bg-white border border-gray-300 rounded-sm flex flex-col justify-center items-center gap-8 min-w-80">
+            <div className="text-lg ">Are you sure to Delete?</div>
             <div className="flex flex-row justify-center items-center gap-5">
               <div 
-                className="px-4 py-2 border border-gray-300 rounded cursor-pointer hover:bg-gray-50"
+                className="px-6 py-2 text-green-700 hover:text-green-800 duration-300 transition-colors rounded cursor-pointer "
                 onClick={() => setDeleteId(false)}
               >
-                Close
+                Cancel
               </div>
               <div
-                className="px-7 py-2 bg-green-600 hover:bg-green-700 transition-colors text-white rounded-sm cursor-pointer"
+                className="px-10 py-2 bg-red-600 hover:bg-red-700 transition-colors text-white rounded-sm cursor-pointer"
                 onClick={() => deleteProduct(productId)}
               >
-                Confirm
+                Delete
               </div>
             </div>
           </div>
@@ -202,7 +204,7 @@ const ProductTable = () => {
       {productloading ? (
         <SearchSkeleton />
       ) : (
-        <div className="flex p-4 w-full justify-between items-center">
+        <div className="flex p-4 w-full justify-between items-center text-sm">
           <div className='relative'>
             <input
               type="text"
@@ -218,21 +220,15 @@ const ProductTable = () => {
           <div className='flex flex-row items-center gap-2'>
             <Link 
               to="/dashboard/categorylist" 
-              className='px-4 py-2 inline-flex justify-center items-center text-green-600 rounded-sm cursor-pointer gap-2 border border-green-200 hover:bg-green-50 transition-colors'
+              className='px-4 py-2 inline-flex justify-center items-center bg-blue-800 hover:bg-blue-900 duration-300 text-white rounded-sm cursor-pointer gap-2  transition-colors'
             >
-              <LuPlus /> Product Category & Weight Unit
+               Category & Unit
             </Link>
             <Link 
               to="/dashboard/addproduct" 
-              className='px-4 py-2 inline-flex justify-center items-center text-green-600 rounded-sm cursor-pointer gap-2 border border-green-200 hover:bg-green-50 transition-colors'
+              className='px-4 py-2 inline-flex justify-center items-center bg-green-700 hover:bg-green-900 text-white rounded-sm cursor-pointer gap-2 duration-300  transition-colors'
             >
-              <LuPlus /> Update Stock
-            </Link>
-            <Link 
-              to="/dashboard/addproduct" 
-              className='px-4 py-2 inline-flex justify-center items-center text-green-600 rounded-sm cursor-pointer gap-2 border border-green-200 hover:bg-green-50 transition-colors'
-            >
-              <LuPlus /> Add New Product
+               Add Product
             </Link>
           </div>
         </div>
@@ -264,7 +260,7 @@ const ProductTable = () => {
                   item.stock < 10 ? "bg-red-50" : "bg-white hover:bg-gray-50"
                 }`}
               >
-                <td className="w-4 p-4 font-medium">{index + 1}</td>
+                <td className="w-4 p-4  text-gray-400">{index + 1}</td>
                 <td className="px-6 py-4 text-center">
                   <img 
                     src={item.imageBase641} 
@@ -282,7 +278,7 @@ const ProductTable = () => {
                 <td className="px-6 py-4 text-center">
                   <span className={`font-bold ${item.stock < 10 ? 'text-red-600' : 'text-green-600'}`}>
                     {item.stock}
-                  </span> P
+                  </span> 
                 </td>
                 <td className="px-6 py-4 font-semibold text-green-600">
                   ₹{item.price}.00
@@ -305,14 +301,15 @@ const ProductTable = () => {
                 </td>
                 <td className="px-6 py-4 text-center">
                   <div className="flex items-center justify-center gap-5">
-                    <button className="text-blue-600 hover:text-blue-800 hover:underline transition-colors">
-                      Edit
-                    </button>
+                    <Link 
+                      to={`/dashboard/editproduct/${item._id}`}  className="text-blue-600 hover:text-blue-800 hover:underline transition-colors">
+                      <LiaEditSolid size={16}/>
+                    </Link>
                     <button
-                      className="text-red-600 hover:text-red-800 transition-colors"
+                      className="text-red-600 hover:text-red-700 transition-colors cursor-pointer"
                       onClick={() => deleteOption(item._id)}
                     >
-                      <RiDeleteBin6Line size={17} />
+                      <MdDeleteOutline size={18}/>
                     </button>
                   </div>
                 </td>

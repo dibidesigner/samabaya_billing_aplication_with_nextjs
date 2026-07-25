@@ -1,58 +1,35 @@
-import { Navigate, Outlet, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-import { tokenSliceapicall } from "./redux/tokenSlice";
+import { Navigate, Outlet } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "./redux/store";
-import axiosInstance from "./redux/api/apiUrl";
+import { tokenSliceapicall } from "./redux/tokenSlice";
+import { useEffect } from "react";
+import SecurityCheckingLoader from "./Loader/SecurityCheckingLoader";
 
 export default function PrivateRoute() {
+
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
+  useEffect(()=>{
+      dispatch(tokenSliceapicall())
+  },[dispatch])
+   
 
-  useEffect(() => {
-    dispatch(tokenSliceapicall())
-      .finally(() => setLoading(false));
-  }, [dispatch]);
+  const { token, tokenloading } = useAppSelector(
+    (state) => state.tokenSlice
+  );
 
 
-  const { token } = useAppSelector((state) => state.tokenSlice) || {};
 
-  const logoutFunction = async () => {
-    try {
-      await axiosInstance.post("/authentication/logout");
-    } catch (error) {
-
-    } finally {
-      localStorage.removeItem("token");
-      navigate("/", { replace: true });
-    }
-  };
-
-  
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center h-screen text-gray-600">
-        Loading...
-      </div>
-    );
+  if (tokenloading) {
+    return <SecurityCheckingLoader />
   }
 
-  const userRole = token?.userRole;
-  const isActive = token?.active;
-
-
-  if (!isActive || !userRole) {
-    logoutFunction();
+  if (!token?.success) {
     return <Navigate to="/" replace />;
   }
 
-  switch (userRole) {
-    case "admin":
-      return <Outlet />;
-    case "staff":
-      return <Navigate to="/deliveryscreen" replace />;
-    default:
-      logoutFunction();
-      return <Navigate to="/" replace />;
-  }
+  const role = token.logeduser?.userRole;
+
+  if (role === "admin") return <Outlet />;
+  if (role === "staff") return <Navigate to="/deliveryscreen" replace />;
+
+  return <Navigate to="/" replace />;
 }

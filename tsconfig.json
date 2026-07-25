@@ -14,7 +14,12 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "target": "ES2020",
-    "types": ["node"]
+    "types": ["node"],
+    "compilerOptions": {
+        "types": ["vite/client"]
+      }
   },
+  
   "include": ["vite.config.ts"] // Example: where your vite config or other node-side files are
 }
+

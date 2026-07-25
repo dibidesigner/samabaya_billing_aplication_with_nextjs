@@ -1,25 +1,57 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axiosInstance from "./api/apiUrl";
-import Apilist from "./api/Apilist";
+import axiosInstance from "../apiinstance/apiUrl";
+import Apilist from "../apiinstance/Apilist";
 
-interface TokenState {
-  token: any | null;
-  tokenloading: boolean;
-  error: string | null;
+
+
+
+type logeddataType = {
+  active: boolean
+  createdAt: string
+  duty: string[]        // FIXED
+  email: string
+  fullname: string
+  gender: string
+  mobile: string
+  profileImage: string
+  updatedAt: string
+  userRole: string
+  __v: number
+  _id: string
+}
+
+type tokendataType = {
+  email: string
+  exp: number
+  iat: number
+  id: string
+  mobile: string
+  role: string
+}
+
+type tokenType = {
+  success: boolean
+  token: tokendataType
+  logeduser: logeddataType,
+  userRole:string
 }
 
 
-const initialState: TokenState = {
+type initialType = {
+  token: tokenType | null
+  tokenloading: boolean
+}
+
+const initialState: initialType = {
   token: null,
-  tokenloading: false,
-  error: null,
-};
+  tokenloading: true
+}
 
 export const tokenSliceapicall = createAsyncThunk(
   "token/fetchtoken",
   async () => {
     const res = await axiosInstance.get(Apilist.token);
-    return res.data.logeduser;
+    return res?.data;
   }
 );
 
@@ -31,16 +63,14 @@ const tokenSlice = createSlice({
     builder
       .addCase(tokenSliceapicall.pending, (state) => {
         state.tokenloading = true;
-        state.error = null; 
       })
       .addCase(tokenSliceapicall.fulfilled, (state, action) => {
         state.token = action.payload;
         state.tokenloading = false;
-        state.error = null;
       })
-      .addCase(tokenSliceapicall.rejected, (state, action) => {
+      .addCase(tokenSliceapicall.rejected, (state) => {
         state.tokenloading = false;
-        state.error = action.error.message || "Failed to fetch token";
+        state.token = null;
       }),
 });
 

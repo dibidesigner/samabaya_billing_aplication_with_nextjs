@@ -1,43 +1,28 @@
 import React, { useState,useEffect } from 'react';
-import { useDispatch,useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { loginUser } from '../redux/auth/authSlice'; 
 import { tokenSliceapicall } from '../redux/tokenSlice';
 import { MdOutlineEmail } from "react-icons/md";
 import { CiLock } from "react-icons/ci";
 import imageObj from '../imageObj';
-
+import { useAppDispatch } from '../redux/store';
+import ReactIcons from '../ReactIcons';
+import axiosInstance from '../apiinstance/apiUrl';
+import Apilist from '../apiinstance/Apilist';
 
 const Login = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const dispatch = useAppDispatch()
 
   const [emailOrMobile, setEmailOrMobile] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
-  
+  const [passwordVisible,setPasswordVisible]= useState(false)
 
-  useEffect(() => {
-      const checkToken = async () => {
-            await dispatch(tokenSliceapicall());
-            setLoading(false);
-          };
-          checkToken();
-        }, [dispatch]);
 
-      const tokendata = useSelector((state) => state?.tokenSlice); 
-      const isActive = tokendata?.token?.active;  
-
-      useEffect(()=>{
-          if(isActive){
-            navigate('/dashboard');
-          }
-      },[tokendata])
-
-      const handleLogin = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!emailOrMobile || !password) {
@@ -54,28 +39,24 @@ const Login = () => {
         password,
       };
 
-      const result = await dispatch(loginUser(payload) as any);
-      console.log(result)
-      if (result.meta.requestStatus === 'fulfilled') {
-        const res = result.payload;
+      const result = await axiosInstance.post(Apilist.login, payload);
 
-        if (res.success) {
-          if (res.user?.role =='staff') {
-            toast.success('Login successful!.');
-            navigate('/deliveryscreen');
-            return;
-          } else{
-            toast.success('Login successful!');
-            navigate('/dashboard'); 
-          }
-          
-        } else {
-          toast.error(res.message || 'Login failed');
+        if(!result?.data?.success){
+          toast.error("Failed to Login")
         }
-      } else {
-        // Handle failed request status (e.g., API error)
-        toast.error(result.payload?.error || 'Login failed');
-      }
+
+        await dispatch(tokenSliceapicall())
+
+        
+     
+        if (result?.data?.user?.role =='staff') {
+          navigate('/deliveryscreen');
+          return;
+        } else{
+          navigate('/dashboard'); 
+        }
+          
+       
 
     } catch (error) {
       toast.error('Something went wrong');
@@ -85,19 +66,18 @@ const Login = () => {
 };
 
   return (
-    <div className="flex justify-center items-center lg:h-full   bg-gray-100 relative">
-      <ToastContainer />
+    <div className="flex justify-end items-center h-full   bg-gray-100 relative">
       <div className='absolute z-40 h-full lg:block hidden'>
         <img src={imageObj.loginbgimage} alt='Login Background Image' />
       </div>
       <form
         onSubmit={handleLogin}
-        className=" p-6  w-96 z-50 "
+        className=" mr-[10%] mt-[12%] lg:w-[19%] md:w-[30%] w-[100%]  bg-white py-20 px-10 z-50 flex  flex-col gap-4 rounded-lg"
       >
       
 
-        <div className="mb-4 mt-[25%]">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
+        <div className="flex flex-col w-full">
+          <label className="block text-sm font-medium text-gray-600 ">
             Email or Mobile
           </label>
           <div  className="w-full px-3 py-2 border-b border-gray-500 relative">
@@ -105,34 +85,41 @@ const Login = () => {
                 type="text"
                 value={emailOrMobile}
                 onChange={(e) => setEmailOrMobile(e.target.value)}
-                className="w-full pl-7 focus:outline-none placeholder:text-sm"
+                className="w-full pl-7 focus:outline-none placeholder:text-xs"
                 placeholder="Enter email or mobile"
               />
-            <div className='absolute -translate-y-1/2 top-1/2 left-1'><MdOutlineEmail /></div>
+            <div className='absolute -translate-y-1/2 top-1/2 left-1 text-gray-500 opacity-70'><MdOutlineEmail /></div>
           </div>
          
         </div>
 
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-600 mb-1">
+        <div className="mb-4 w-full">
+          <label className="block text-sm font-medium text-gray-600">
             Password
           </label>
           <div  className="w-full px-3 py-2 border-b border-gray-500 relative">
             <input
-              type="password"
+              type={passwordVisible ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-7 focus:outline-none placeholder:text-sm"
+              className="w-full pl-7 focus:outline-none placeholder:text-xs"
               placeholder="Enter password"
             />
-            <div className='absolute -translate-y-1/2 top-1/2 left-0'><CiLock size={20}/></div>
+            <div className='absolute -translate-y-1/2 top-1/2 left-0 text-gray-500 opacity-70'><CiLock size={20}/></div>
+            {
+              passwordVisible ?
+              <div className='absolute -translate-y-1/2 top-1/2 right-3 cursor-pointer' onClick={()=>setPasswordVisible(!passwordVisible)}><ReactIcons.openeye size={18}/></div>
+              :
+              <div className='absolute -translate-y-1/2 top-1/2 right-3 cursor-pointer' onClick={()=>setPasswordVisible(!passwordVisible)}><ReactIcons.closeeye size={18}/></div>
+            }
+            
           </div>
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 cursor-pointer"
+          className="w-full bg-blue-600 text-white py-3 rounded hover:bg-blue-700 cursor-pointer"
         >
           {loading ? 'Logging in...' : 'Login'}
         </button>

@@ -1,15 +1,16 @@
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import axiosInstance from "../redux/api/apiUrl";
+import React, { useEffect, useState } from "react";
 import { categorydata } from "../redux/product/productCategorySlice";
 import { weightunit } from "../redux/product/weightunitSlice";
 import { RiDeleteBin6Line } from "react-icons/ri";
+import { toast } from "react-toastify";
+import { useAppDispatch, useAppSelector } from "../redux/store";
+import axiosInstance from "../apiinstance/apiUrl";
 
 export default function ProductCategory() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
-  const { productCategory } = useSelector((state: any) => state.productcategory);
-  const { weightunitdata } = useSelector((state: any) => state.weightunit);
+  const { productCategory } = useAppSelector((state: any) => state.productcategory);
+  const { weightunitdata } = useAppSelector((state: any) => state.weightunit);
 
   const [category, setCategory] = useState("");
   const [weightunitnew, setWeightUnitnew] = useState("");
@@ -17,7 +18,8 @@ export default function ProductCategory() {
   const [loading, setLoading] = useState(false);
   const [weightLoading, setWeightLoading] = useState(false);
 
-  // Add category
+
+
   const addingCategory = async () => {
     if (!category.trim()) return;
     try {
@@ -25,27 +27,26 @@ export default function ProductCategory() {
       await axiosInstance.post("/admin/category", { categoryname: category.trim() });
       await dispatch(categorydata());
       setCategory("");
+      toast.success(`Successfully Added ${category}`)
     } catch (error) {
-      console.error("Error adding category:", error);
+      toast.error("Something went wrong")
     } finally {
       setLoading(false);
     }
   };
 
-  // Delete category
+
   const categoryDelete = async (itemId: string) => {
     try {
-      setLoading(true);
       await axiosInstance.delete(`/admin/category/${itemId}`);
       await dispatch(categorydata());
+      toast.success("Successfully Deleted")
     } catch (error) {
-      console.error("Error deleting category:", error);
-    } finally {
-      setLoading(false);
-    }
+        toast.error("Something went wrong")
+    } 
   };
 
-  // Add weight unit
+  
   const addingWeightunit = async () => {
     if (!weightunitnew.trim()) return;
     try {
@@ -53,32 +54,31 @@ export default function ProductCategory() {
       await axiosInstance.post("/products/addunit", { weightunitname: weightunitnew.trim() });
       await dispatch(weightunit());
       setWeightUnitnew("");
+      toast.success(`Successfully Added ${weightunitnew}`)
     } catch (error) {
-      console.error("Error adding weight unit:", error);
+      toast.error("Something went wrong")
     } finally {
       setWeightLoading(false);
     }
   };
 
-  // Delete weight unit
+
   const weightUnitDelete = async (itemId: string) => {
     try {
-      setWeightLoading(true);
       await axiosInstance.delete(`/products/addunit/${itemId}`);
       await dispatch(weightunit());
+      toast.success("Successfully Deleted")
     } catch (error) {
-      console.error("Error deleting weight unit:", error);
-    } finally {
-      setWeightLoading(false);
-    }
+      toast.error("Something went wrong")
+    } 
   };
 
-  // Sync Redux weight unit data to local state
+
   useEffect(() => {
     setWeightUnits(weightunitdata || []);
   }, [weightunitdata]);
 
-  // Fetch categories and weight units on mount
+
   useEffect(() => {
     dispatch(categorydata());
     dispatch(weightunit());
@@ -87,19 +87,18 @@ export default function ProductCategory() {
   return (
     <div className="w-full flex flex-col justify-start items-start px-10">
 
-      {/* Category Section */}
       <div className="w-full flex justify-end mb-6">
         <div className="flex">
           <input
             type="text"
             placeholder="Enter Category Name"
-            className="w-[500px] h-12 border border-gray-200 rounded-l-xl pl-6 outline-none"
+            className="w-[500px] h-12 border border-gray-200 rounded-l-lg pl-6 outline-none placeholder:text-sm"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             disabled={loading}
           />
           <button
-            className="px-7 h-12 bg-[#D6D85D] rounded-r-xl text-black"
+            className="px-7 h-12 bg-[#D6D85D] rounded-r-xl text-black cursor-pointer"
             onClick={addingCategory}
             disabled={loading}
           >
@@ -108,7 +107,7 @@ export default function ProductCategory() {
         </div>
       </div>
 
-      <div className="overflow-x-auto w-full mb-10">
+      <div className="overflow-x-auto w-full mb-10 text-sm">
         <table className="w-full  rounded-lg table-fixed">
           <thead className="bg-gray-100 text-white w-full bg-gradient-to-r from-[#064232] to-[#0a6f52]">
             <tr>
@@ -130,11 +129,9 @@ export default function ProductCategory() {
                   <td className="py-3 px-4 text-left">
                     {new Date(item.updatedAt).toLocaleDateString()}
                   </td>
-                  <td
-                    className="py-3 px-4 text-center text-red-500 cursor-pointer"
-                    onClick={() => categoryDelete(item._id)}
-                  >
-                    <RiDeleteBin6Line />
+                  <td>
+                         <div  className="py-3 px-4 flex flex-row justify-center items-center text-red-600 gap-2 cursor-pointer"
+                              onClick={() => categoryDelete(item._id)}><RiDeleteBin6Line />Delete</div>
                   </td>
                 </tr>
               ))
@@ -149,19 +146,19 @@ export default function ProductCategory() {
         </table>
       </div>
 
-      {/* Weight Unit Section */}
+
       <div className="w-full flex justify-end mb-6">
         <div className="flex">
           <input
             type="text"
             placeholder="Enter Weight Unit Name"
-            className="w-[500px] h-12 border border-gray-200 rounded-l-xl pl-6 outline-none"
+            className="w-[500px] h-12 border border-gray-200 rounded-l-lg pl-6 outline-none placeholder:text-sm"
             value={weightunitnew}
             onChange={(e) => setWeightUnitnew(e.target.value)}
             disabled={weightLoading}
           />
           <button
-            className="px-7 h-12 bg-[#D6D85D] rounded-r-xl text-black"
+            className="px-7 h-12 bg-[#D6D85D] rounded-r-xl text-black cursor-pointer"
             onClick={addingWeightunit}
             disabled={weightLoading}
           >
@@ -170,7 +167,7 @@ export default function ProductCategory() {
         </div>
       </div>
 
-      <div className="overflow-x-auto w-full ">
+      <div className="overflow-x-auto w-full text-sm">
         <table className="w-full  rounded-lg table-fixed">
           <thead className="text-white w-full bg-gradient-to-r from-[#064232] to-[#0a6f52]">
             <tr>
@@ -192,11 +189,10 @@ export default function ProductCategory() {
                   <td className="py-3 px-4 text-left">
                     {new Date(item.updatedAt).toLocaleDateString()}
                   </td>
-                  <td
-                    className="py-3 px-4 text-center text-red-500 cursor-pointer"
-                    onClick={()=>weightUnitDelete(item._id)}
-                  >
-                    <RiDeleteBin6Line />
+                  <td>
+                      <div  className="py-3 px-4 flex flex-row justify-center items-center gap-2 text-red-500 cursor-pointer"
+                      onClick={()=>weightUnitDelete(item._id)}>
+                      <RiDeleteBin6Line />Delete</div>
                   </td>
                 </tr>
               ))

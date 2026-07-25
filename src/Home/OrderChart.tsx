@@ -53,7 +53,7 @@ const ApexChart = () => {
       },
       yaxis: {
         labels: {
-          formatter: function (val) {
+          formatter: function (val:any) {
             return (val / 1000000).toFixed(0);
           },
         },
@@ -67,7 +67,7 @@ const ApexChart = () => {
       tooltip: {
         shared: false,
         y: {
-          formatter: function (val) {
+          formatter: function (val:any) {
             return (val / 1000000).toFixed(0);
           },
         },

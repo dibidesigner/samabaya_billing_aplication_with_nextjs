@@ -1,6 +1,6 @@
 // src/redux/auth/authSlice.js
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import axiosInstance from '../api/apiUrl';
+import axiosInstance from '../../apiinstance/apiUrl';
 
 
 export const loginUser = createAsyncThunk(
@@ -8,8 +8,7 @@ export const loginUser = createAsyncThunk(
   async (credentials) => {
     try {
       const response = await axiosInstance.post("authentication/login", credentials);
-      console.log(response)
-      return response.data; // Expecting { user: {...}, token: "..." }
+      return response.data.user;
     } catch (error) {
       return null
     }
@@ -18,17 +17,32 @@ export const loginUser = createAsyncThunk(
 
 
 
+type tokenType ={
+    email:string,
+    _id:string,
+    mobile:string,
+    role:string
+}
 
-const authSlice = createSlice({
-  name: 'auth',
 
-  initialState: {
+type InitialType= {
+    user: string | null, 
+    token:tokenType | null,
+    authloading: boolean,
+}
+
+
+const initialState:InitialType  = {
     user:  null, 
     token: null,
     authloading: false,
-    error: null,
-  },
+  }
 
+
+
+const authSlice = createSlice({
+  name: 'auth',
+  initialState,
   reducers: {
     logout: (state) => {
       state.user = null;
@@ -40,7 +54,6 @@ const authSlice = createSlice({
     builder
       .addCase(loginUser.pending, (state) => {
         state.authloading = true;
-        state.error = null;
       })
 
       .addCase(loginUser.fulfilled, (state, action) => {

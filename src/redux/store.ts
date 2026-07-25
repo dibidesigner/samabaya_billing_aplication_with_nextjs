@@ -11,12 +11,18 @@ import weightunit from "../redux/product/weightunitSlice"
 import tokenSlice from "../redux/tokenSlice"
 import stafflistSlice from "../redux/stafflist/staffListSlice"
 import websitesalesreport from "../redux/charts/websiteSalesReportSlice"
-import storedetail from "../redux/websitedataSlice"
 import getStoreDetails from "../redux/websitedataSlice"
 import { useDispatch, useSelector } from 'react-redux'
 import type { TypedUseSelectorHook } from 'react-redux'
 import billingsearchdata from "../redux/billing/addproductgetproduct"
 import orderrecordList from "../redux/stafflist/deliveryrecord"
+import agentdataslice from "../redux/stafflist/agentdata"
+import offlineorderlist from "../redux/billing/offlineOrderList"
+import colorToggle from "../redux/ColorChange"
+
+
+//Internal Redux
+import SearchSwitch from "../redux/toggleSearch"
 
 
 
@@ -33,10 +39,15 @@ export const store = configureStore({
         tokenSlice,
         stafflistSlice,
         websitesalesreport,
-        storedetail,
         getStoreDetails,
         billingsearchdata,
-        orderrecordList
+        orderrecordList,
+        agentdataslice,
+        offlineorderlist,
+
+        //Switch
+        SearchSwitch,
+        colorToggle
       },
     })
 

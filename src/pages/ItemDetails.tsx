@@ -1,66 +1,155 @@
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import axiosInstance from '../redux/api/apiUrl';
+import React, { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import { AxiosError } from "axios";
+import axiosInstance from "../apiinstance/apiUrl";
+import imageObj from "../imageObj";
+
+/* ================= TYPES ================= */
+
+interface ProductType {
+  imageBase641?: string;
+  productName?: string;
+  stock?: number;
+  price?: number;
+}
+
+interface OrderDataType {
+  _id: string;
+  productId?: ProductType;
+  quantity: number;
+  productUnit?: string;
+  price: number;
+}
+
+/* ================= COMPONENT ================= */
 
 const ItemDetails = () => {
   const { itemid } = useParams();
-  const [orderData, setOrderData] = useState([]); // ✅ array, not null
+
+  const [orderData, setOrderData] = useState<OrderDataType[]>([]);
+  const [itemLoading, setItemLoading] = useState(true);
+
+  /* ================= API CALL ================= */
 
   useEffect(() => {
-    async function fetchData() {
+    if (!itemid) return;
+
+    const fetchData = async () => {
       try {
-        const res = await axiosInstance.get(`/order/itemdetails/${itemid}`);
-        setOrderData(res?.data?.data?.products || []); // ✅ default to empty array
+        setItemLoading(true);
+
+        const res = await axiosInstance.get(
+          `/admin/adminitemdetails/${itemid}`
+        );
+
+        setOrderData(res?.data?.data?.products || []);
       } catch (error) {
-        console.error('Failed to fetch item details:', error);
+        const err = error as AxiosError<any>;
+        toast.error(
+          err?.response?.data?.message || "Something went wrong"
+        );
+      } finally {
+        setItemLoading(false);
       }
-    }
-    if (itemid) {
-      fetchData();
-    }
+    };
+
+    fetchData();
   }, [itemid]);
 
-  console.log(orderData)
-
+  /* ================= RENDER ================= */
 
   return (
-   <main className="flex-1 p-4 overflow-y-auto bg-gray-50">
-  <table className="w-full text-sm text-left text-gray-500">
-    <thead className="text-xs text-white uppercase bg-gradient-to-r from-[#064232] to-[#0a6f52]">
-      <tr>
-        <th scope="col" className="px-6 py-3">Order ID</th>
-        <th scope="col" className="px-6 py-3">Product Name</th>
-        <th scope="col" className="px-6 py-3">Product Stock</th>
-        <th scope="col" className="px-6 py-3">Product Price</th>
-        <th scope="col" className="px-6 py-3">Stock</th>
-        <th scope="col" className="px-6 py-3">Price</th>
-      </tr>
-    </thead>
-
-    <tbody className="w-full py-3 overflow-hidden overflow-y-auto">
-      {orderData.length > 0 ? (
-        orderData.map((item, index) => (
-          <tr key={item?._id} className="bg-white border-b border-gray-200 hover:bg-gray-50 text-black">
-            <td className="px-6 py-4">
-              <img src={item?.productId?.imageBase641} alt={item?.productId?.productName} className='w-16 h-auto'/>
-            </td>
-            <td className="px-6 py-4">{item?.productId?.productName}</td>
-            <td className="px-6 py-4">{item?.productId?.stock}</td>
-            <td className="px-6 py-4">{item?.productId?.price}.00/-</td>
-            <td className="px-6 py-4">{item?.quantity}{item?.productUnit}</td>
-            <td className="px-6 py-4 text-green-600 font-semibold">{item.price}.00/-</td>
+    <main className="flex-1 p-4 overflow-y-auto bg-gray-50">
+      <table className="w-full text-sm text-left text-gray-500 border rounded-lg overflow-hidden">
+        {/* ================= TABLE HEAD ================= */}
+        <thead className="text-xs text-white uppercase bg-gradient-to-r from-[#064232] to-[#0a6f52]">
+          <tr>
+            <th className="px-6 py-3">Product Image</th>
+            <th className="px-6 py-3">Product Name</th>
+            <th className="px-6 py-3">Stock</th>
+            <th className="px-6 py-3">Unit Price</th>
+            <th className="px-6 py-3">Quantity</th>
+            <th className="px-6 py-3">Total Price</th>
           </tr>
-        ))
-      ) : (
-        <tr>
-          <td colSpan="4" className="text-center p-4 font-semibold text-gray-600">
-            No orders found.
-          </td>
-        </tr>
-      )}
-    </tbody>
-  </table>
-</main>
+        </thead>
+
+        {/* ================= TABLE BODY ================= */}
+        <tbody>
+          {/* 🔄 Loading State */}
+          {itemLoading ? (
+            <tr>
+              <td colSpan={6} className="text-center p-6">
+                <span className="animate-pulse text-gray-500">
+                  Loading Please wait...
+                </span>
+              </td>
+            </tr>
+          ) : orderData.length > 0 ? (
+            orderData.map((item, index) => {
+              const product = item.productId;
+
+              return (
+                <tr
+                  key={item._id || index}
+                  className="bg-white border-b border-gray-200 hover:bg-gray-50 text-black"
+                >
+                  {/* IMAGE */}
+                  <td className="px-6 py-4">
+                    <img
+                      src={product?.imageBase641 || imageObj.noimage}
+                      alt={product?.productName || "No Image"}
+                      className="w-10 h-10 object-cover rounded"
+                    />
+                  </td>
+
+                  {/* NAME */}
+                  <td className="px-6 py-4">
+                    {product?.productName || (
+                      <span className="text-xs text-gray-400">
+                        Product Deleted
+                      </span>
+                    )}
+                  </td>
+
+                  {/* STOCK */}
+                  <td className="px-6 py-4">
+                    {product?.stock ?? "-"}
+                  </td>
+
+                  {/* UNIT PRICE */}
+                  <td className="px-6 py-4">
+                    {product?.price != null
+                      ? `₹${product.price.toFixed(2)}`
+                      : "-"}
+                  </td>
+
+                  {/* QUANTITY */}
+                  <td className="px-6 py-4">
+                    {item.quantity} {item.productUnit || ""}
+                  </td>
+
+                  {/* TOTAL PRICE */}
+                  <td className="px-6 py-4 text-green-600 font-semibold">
+                    ₹{item.price.toFixed(2)}
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            /* ❌ Empty State */
+            <tr>
+              <td
+                colSpan={6}
+                className="text-center p-6 font-semibold text-gray-600"
+              >
+                No orders found.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </main>
   );
 };
 

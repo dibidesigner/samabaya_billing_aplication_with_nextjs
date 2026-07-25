@@ -1,111 +1,134 @@
-import ordericon from "../assets/images/shopping-bag.png";
-import products from "../assets/images/products.png";
-import group from "../assets/images/group.png";
 import Orderslist from "../pages/Orderslist";
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useEffect } from "react";
 import { fetchDashboardData } from "../redux/dashboardslice/dashboardSlice";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { staffListFetch } from "../redux/stafflist/staffListSlice";
+import { useAppDispatch, useAppSelector } from "../redux/store";
+import RingLoader from "../pages/components/RingLoader";
+import imageObj from "../imageObj";
 
 function Dashboard() {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
-  const [logeduser, setlogeduser] = useState<{ email: string; name?: string } | null>(null);
-  const [dbdata, setDbdata] = useState<any>({});
-  const [loading, setLoading] = useState<boolean>(true);
 
-  const {staff} = useSelector((state)=>state.stafflistSlice)
+  const {totalOrders,totalUsers,totalProducts,staff,totalWeightStock,totalOpenStock,totalOfflineOrder,dashboardloading} = useAppSelector((state)=>state.dashboard)
+
 
   useEffect(()=>{
    dispatch(staffListFetch())
-  },[staff])
+  },[dispatch])
 
   
 
-
-
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      const resdata = await dispatch(fetchDashboardData());
-      if (fetchDashboardData.fulfilled.match(resdata)) {
-        setDbdata(resdata.payload);
-      } else {
-        console.error("Dashboard data fetch failed:", resdata.error);
-      }
-      setLoading(false);
-    };
-    fetchData();
+    if(totalUsers == 0){
+      dispatch(fetchDashboardData());
+    }
   }, [dispatch]);
 
-  if (loading) {
-    return (
-      <div className="w-full flex justify-center items-center h-screen text-lg font-semibold">
-        Loading Dashboard...
-      </div>
-    );
-  }
+
+
 
   return (
     <div className="w-full flex flex-col justify-start items-center ">
       
-      <div className="w-full grid grid-cols-12 xl:grid-cols-5 gap-4">
-        {/* Left Grid: Cards */}
-        <div className="col-span-12 grid lg:grid-cols-12 grid-cols-6 lg:gap-4 gap-2 ">
-          {/* Card 1 */}
-          <div className="col-span-3 bg-[#E3F9E7] h-[100px] rounded shadow grid grid-cols-3 px-6">
-            <div className="col-span-1 flex justify-center items-center">
-              <img src={ordericon} className="size-16" />
-            </div>
-            <Link to="/dashboard/orders" className="col-span-2 flex flex-col justify-center items-center">
-              <div className="text-sm">Total Orders</div>
-              <div className="text-3xl">{dbdata?.totalOrders || 0}</div>
-            </Link>
-          </div>
+      {
+        dashboardloading ? 
 
-          {/* Card 2 */}
-          <Link to="/dashboard/products"  className="bg-[#F9F9E3] col-span-3 h-[100px] rounded shadow grid grid-cols-3 px-6">
-            <div className="col-span-1 flex justify-center items-center">
-              <img src={products} className="size-16" />
-            </div>
-            <div className="col-span-2 flex flex-col justify-center items-center">
-              <div className="text-sm">Total Products</div>
-              <div className="text-3xl">{dbdata?.totalProducts || 0}</div>
-            </div>
-          </Link>
-
-          {/* Card 3 */}
-          <Link to="/dashboard/user" className="bg-[#E3F7F9] col-span-3 h-[100px] rounded shadow grid grid-cols-3 px-6">
-            <div className="col-span-1 flex justify-center items-center">
-              <img src={group} className="size-16" />
-            </div>
-            <div className="col-span-2 flex flex-col justify-center items-center">
-              <div className="text-sm">Total Users</div>
-              <div className="text-3xl">{dbdata?.totalUsers || 0}</div>
-            </div>
-          </Link>
-
-          <Link to="/dashboard/staffmanagement" className="bg-[#E3F7F9] col-span-3 h-[100px] rounded shadow grid grid-cols-3 px-6">
-            <div className="col-span-1 flex justify-center items-center">
-              <img src={group} className="size-16" />
-            </div>
-            <div className="col-span-2 flex flex-col justify-center items-center">
-              <div className="text-sm">Total Staff</div>
-              <div className="text-3xl">{dbdata?.staff || 0}</div>
-            </div>
-          </Link>
-
-          
+        <div className="w-full flex flex-row justify-center items-center gap-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div
+              key={index}
+              className="w-full h-[100px] bg-gray-200 rounded-sm animate-pulse flex justify-center items-center"
+            >
+               
+                <RingLoader size={8} color="border-gray-300" />
+              </div>
+          ))}
         </div>
-
-    
         
-      </div>
 
-     
+        :
       
+            <div className="w-full grid grid-cols-3 gap-4">
+                
+                  
+                
+
+                <Link to="/dashboard/orders"  className="bg-[#E3F9E7] col-span-1 h-[100px] rounded shadow grid grid-cols-3 px-6">
+                  <div className="col-span-1 flex justify-center items-center">
+                       <img src={imageObj?.orderlisticon} className="size-16" />
+                  </div>
+                  <div className="col-span-2 flex flex-col justify-center items-center">
+                    <div className="text-sm">Total Orders</div>
+                    <div className="text-3xl">{totalOrders+totalOfflineOrder || 0}</div>
+                    <div className="text-xs flex flex-row justify-center items-center gap-4">
+                      <div>
+                           <div >Online: <span className="font-semibold ml-2">{totalOrders || 0}</span></div>
+                      </div>
+                      <div>|</div>
+                      <div>
+                          <div >Store: <span className="font-semibold ml-2">{totalOfflineOrder || 0}</span></div>
+                      </div>
+                     
+                    </div>
+                   
+                  </div>
+                </Link>
+
+
+                <Link to="/dashboard/products"  className="bg-[#F9F9E3] col-span-1 h-[100px] rounded shadow grid grid-cols-3 px-6">
+                  <div className="col-span-1 flex justify-center items-center">
+                    <img src={imageObj?.products} className="size-16" />
+                  </div>
+                  <div className="col-span-2 flex flex-col justify-center items-center">
+                    <div className="text-sm">Total Products</div>
+                    <div className="text-3xl">{totalProducts || 0}</div>
+                    <div className="text-xs flex flex-row justify-center items-center gap-4">
+                      <div>
+                      
+                          <div >Packate: <span className="font-semibold ml-2">{totalWeightStock || 0} p</span></div>
+                      </div>
+                      <div>|</div>
+                      <div>
+                          <div >Open Product: <span className="font-semibold ml-2">{totalOpenStock} g</span></div>
+                      </div>
+                     
+                    </div>
+                   
+                  </div>
+                </Link>
+
+
+                <Link to="/dashboard/user" className="bg-[#E3F7F9] col-span-1 h-[100px] rounded shadow grid grid-cols-3 px-6">
+                  <div className="col-span-1 flex justify-center items-center">
+                    <img src={imageObj?.group} className="size-16" />
+                  </div>
+                  <div className="col-span-2 flex flex-col justify-center items-center">
+                      <div className="text-sm">Total Users</div>
+                      <div className="text-3xl">{totalUsers + staff || 0}</div>
+                      <div className="text-xs flex flex-row justify-center items-center gap-4">
+                        <div>
+                            <div >Users: <span className="font-semibold ml-2">{totalUsers || 0}</span></div>
+                        </div>
+                        <div>|</div>
+                        <div>
+                            <div >Staff: <span className="font-semibold ml-2">{staff || 0}</span></div>
+                        </div>
+                      
+                      </div>
+                    
+                    </div>
+                </Link>
+
+
+                
+              
+          
+              
+            </div>
+            }
+
       <Orderslist />
     </div>
   );

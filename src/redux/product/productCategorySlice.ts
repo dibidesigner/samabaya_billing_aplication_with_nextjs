@@ -1,17 +1,25 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axiosInstance from "../api/apiUrl";
+import axiosInstance from "../../apiinstance/apiUrl";
 
 // Thunk for fetching categories
 export const categorydata = createAsyncThunk(
   "fetch/productCategory",
   async () => {
-    const res = await axiosInstance.get("/admin/category"); // <-- Replace with your API endpoint
+    const res = await axiosInstance.get("/admin/category");
     return res.data.data;
   }
 );
 
+interface CategoryType {
+  createdAt:string,
+  prouctCategory:string,
+  updatedAt:string,
+  __v:number,
+  _id:string
+  }
+
 interface slicetype {
-  productCategory: String[],
+  productCategory: CategoryType[],
   loading: boolean,
   error: String | null
 }
@@ -38,7 +46,6 @@ const categoryslice = createSlice({
       })
       .addCase(categorydata.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message;
       });
   }
 });

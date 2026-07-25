@@ -1,9 +1,10 @@
 import { use, useEffect, useState } from "react";
-import axiosInstance from "../../redux/api/apiUrl";
 import { useNavigate } from "react-router-dom";
 import { fetchUserList } from "../../redux/auth/userList"
 import { productListApi } from '../../redux/dashboardslice/productList';
 import { useAppDispatch, useAppSelector } from "../../redux/store";
+import { toast } from "react-toastify";
+import axiosInstance from "../../apiinstance/apiUrl";
 
 const AddOrders = () => {
   const [rows, setRows] = useState([{ product: "", quantity: 1, price: 0 }]);
@@ -60,7 +61,7 @@ const AddOrders = () => {
 
   const handlePlaceOrder = async () => {
     if (!customer || !deliveryAddress || rows.some(r => !r.product)) {
-      alert("Please fill all required fields.");
+      toast.error("Please fill all required fields.");
       return;
     }
 
@@ -81,12 +82,11 @@ const AddOrders = () => {
         navigate("/dashboard/orders")
       }
       else{
-        alert("Failed to place Order")
+        toast.error("Failed to place Order")
       }
      
     } catch (error) {
-      console.error("Error placing order:", error);
-      alert("Server error. Please try again later.");
+      toast.error("Some technical error. Please try again later.");
     } finally {
       setLoading(false);
     }

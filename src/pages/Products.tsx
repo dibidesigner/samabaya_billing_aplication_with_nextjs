@@ -1,11 +1,14 @@
 import React from 'react'
-import ProductTable from './product/ProductTable'
+import ProductsTable from './MUI/ProductsTable'
+
 
 
 function Products() {
   return (
   
-    <ProductTable />
+    <div>
+      <ProductsTable />
+    </div>
 
   )
 }

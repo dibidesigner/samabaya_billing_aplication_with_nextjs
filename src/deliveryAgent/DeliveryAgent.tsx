@@ -1,19 +1,45 @@
 
-import { Link, Navigate, Outlet, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
 import { tokenSliceapicall } from "../redux/tokenSlice";
 import { useAppDispatch, useAppSelector } from "../redux/store"
-import axiosInstance from "../redux/api/apiUrl";
 import { orderrecordFetch } from "../redux/stafflist/deliveryrecord";
-import Apilist from "../redux/api/Apilist";
-import { toast, ToastContainer } from 'react-toastify';
+import { toast} from 'react-toastify';
+import imageObj from "../imageObj";
+import Icons from "../assets/Icons";
+import { DatePicker } from "@mui/x-date-pickers/DatePicker";
+import {
+  MenuItem,
+  TextField
+} from "@mui/material";
+import { fetchagentdata } from "../redux/stafflist/agentdata";
+import axiosInstance from "../apiinstance/apiUrl";
+import Apilist from "../apiinstance/Apilist";
+
 
 
 
 
 
 export default function DeliveryAgent() {
-    const dispatch = useAppDispatch();
+  const dispatch = useAppDispatch();
+
+  const tokendata = useAppSelector((state) => state.tokenSlice) || {};
+
+  const {agentresponsedata,agentdataloading} = useAppSelector((state)=>state.agentdataslice)
+
+  console.log(agentresponsedata)
+
+    // Icons
+  const Arrowicons = Icons.arrow
+  const CallIcon = Icons.call
+
+  useEffect(()=>{
+      if(agentresponsedata.length == 0){
+        dispatch(fetchagentdata())
+      } 
+    },[dispatch])
+
 
     const [orderPending, setOrderPending] = useState<any[]>([]);
 
@@ -22,6 +48,17 @@ export default function DeliveryAgent() {
     const [ordercancel,setOrderCancel] = useState<any[]>([]);
 
     const [duty,setDuty] = useState(false)
+
+
+
+    const [value, setValue] = React.useState(null);
+    const [status, setStatus] = React.useState("");
+
+
+
+    useEffect(()=>{
+       dispatch(orderrecordFetch({timefilter:value?.$d,status:status}))
+    },[value,status])
 
     
     const logoutFunction=async()=>{
@@ -32,51 +69,30 @@ export default function DeliveryAgent() {
 
     useEffect(() => {
         dispatch(tokenSliceapicall())
-        dispatch(orderrecordFetch())
+        dispatch(orderrecordFetch({}))
       }, [dispatch]);
 
       const navigate = useNavigate()
 
-      const tokendata = useAppSelector((state) => state.tokenSlice) || {};
-      
-      useEffect(() => {
-          if (!tokendata || !tokendata.token) {
-            navigate("/");
-          }
-        }, [tokendata, navigate]);
-      
-
-
-      const { orderrecord,orderrecordloading } = useAppSelector((state)=>state.orderrecordList)
-      const logedadminuser = useAppSelector((state)=>state.tokenSlice) 
-
-      console.log(logedadminuser?.token?.duty)
-      useEffect(()=>{
-         if(logedadminuser?.token){
-            setDuty(logedadminuser?.token?.duty)
-          }
-      },[logedadminuser?.token, duty])
       
  
 
-      useEffect(() => {
-          if (!orderrecordloading && orderrecord) {
-            const pending = orderrecord.filter(
-              (state) => state.status === "pending"
-            );
-            setOrderPending(pending)
 
-            const canceled = orderrecord.filter(
-              (state) => state.status === "cancelled"
-            );
-            setOrderCancel(canceled)
+      const { orderrecord,orderrecordloading } = useAppSelector((state)=>state.orderrecordList) || []
+      const {token} = useAppSelector((state)=>state.tokenSlice) 
 
-            const delivered = orderrecord.filter(
-              (state) => state.status === "delivered"
-            );
-            setOrderDelivered(delivered)
+
+
+    
+
+
+      useEffect(()=>{
+         if(token?.token){
+            setDuty(token?.logeduser?.duty)
           }
-        }, [orderrecordloading, orderrecord]);
+      },[token, duty])
+      
+ 
 
 
 
@@ -101,160 +117,361 @@ export default function DeliveryAgent() {
        } 
 
        // delivery status by delivery staff
-       const deliveryStatus=async(itemid:any)=>{
+       const deliveryStatus=async(itemid:string,orderid:string)=>{
         try {
           await axiosInstance.post(Apilist.deliverystatus, {deliveryid:itemid})
-          toast.success(" Successfully Delivered")
+          dispatch(orderrecordFetch({}))
+          toast.success(`${orderid} is Successfully Delivered`)
         } catch (error) {
          toast.error("Failed to Delivered")
         }
        } 
 
 
+       function formatDate(dateString:string) {
+          const date = new Date(dateString);
+
+          return date.toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          });
+        }
 
 
 
 
-     
 
 
 
 
- 
-      
 
 
   return (
-    <div className="w-full  flex flex-col justify-start items-center text-black">
-      <ToastContainer />
-      <div className="w-full flex flex-row justify-between items-center bg-[#667423] px-5 py-4 text-white">
-       <div>Samabaya Smart Bazar</div>
-       <div className="px-5 py-1 bg-red-600 text-sm rounded-sm cursor-pointer" onClick={logoutFunction}>Logout</div>
+<div className="min-h-screen bg-slate-100 pb-24">
+
+  {/* Header */}
+  <div className="bg-gradient-to-br from-green-700 via-green-600 to-emerald-500 rounded-b-[35px] px-5 pt-8 pb-20">
+
+    <div className="flex justify-between items-center">
+
+      <div>
+        <h1 className="text-2xl font-bold text-white">
+          Samabaya Smart Bazar
+        </h1>
+
+        <p className="text-green-100">
+          Delivery Dashboard
+        </p>
       </div>
 
-      <div className="w-full flex flex-row justify-between items-center bg-[#667423] px-5 py-4 text-white">
-           <div className="flex flex-row justify-center items-center gap-3">
-             <Link to="/profilepage" className="w-14 h-14 rounded-full bg-green-500" ></Link>
-             <div className="flex flex-col items-start justify-center">
-               <div>{tokendata?.token?.fullname}</div>
-               {
-                !duty ? 
-                <div className="px-7 py-1 bg-yellow-200 text-black rounded-lg text-xs" onClick={dutyOn}>On</div>
-                :
-                <div className="px-7 py-1 bg-red-500 text-white rounded-lg text-xs" onClick={dutyOff}>OFF</div>
-               }
-               
-               
-
-             </div>
-             
-
-           </div>
-           <div>
-                <div className="text-sm">Total Order Value(₹)</div>
-                <div className="text-3xl font-semibold">1546.00/-</div>
-           </div>
-           
-           
-      </div>
-      {
-        orderrecordloading ? 
-
-        <div className="w-full grid grid-cols-3 h-[130px] items-center  px-3 py-3 gap-2">
-            <div className="col-span-1 h-full  bg-red-200 animate-pulse rounded-sm flex flex-col gap-2 justify-center items-center">
-                <div className="w-[70%] h-5 bg-red-100 rounded-md"></div>
-                <div className="w-[60%] h-5 bg-red-100 rounded-md"></div>
-            </div>
-            <div className="col-span-1 h-full  bg-orange-200 animate-pulse rounded-sm flex flex-col gap-2 justify-center items-center">
-                <div className="w-[70%] h-5 bg-orange-100 rounded-md"></div>
-                <div className="w-[60%] h-5 bg-orange-100 rounded-md"></div>
-            </div>
-            <div className="col-span-1 h-full  bg-green-200 animate-pulse rounded-sm flex flex-col gap-2 justify-center items-center">
-                <div className="w-[70%] h-5 bg-green-100 rounded-md"></div>
-                <div className="w-[60%] h-5 bg-green-100 rounded-md"></div>
-            </div>
-
-      </div>
-
-      :
-
-      <div className="w-full grid grid-cols-3 h-[130px] items-center  px-3 py-3 gap-2">
-            <div className="col-span-1 h-full border border-red-100 bg-red-100 rounded-sm  flex flex-col justify-center items-center">
-                <div className="text-sm">Canceled</div>
-                <div className="text-xl font-semibold">{ordercancel?.length || 0}</div>
-            </div>
-            <div className="col-span-1 h-full border border-orange-100 bg-orange-100 rounded-sm flex flex-col justify-center items-center">
-                <div className="text-sm">Pending</div>
-                <div className="text-xl font-semibold">{orderPending?.length || 0}</div>
-            </div>
-            <div className="col-span-1 h-full border border-green-100 bg-green-100 rounded-sm flex flex-col justify-center items-center">
-                <div className="text-sm">Delivered</div>
-                <div className="text-xl font-semibold">{orderdelivered?.length || 0}</div>
-            </div>
-
-      </div>
-
-      }
-
-      
-
-
-      <div className="w-full grid grid-cols-2 h-[40px] items-center  px-3  gap-2 text-sm">
-            <div className="col-span-1 h-full border border-[#B3E8B1] rounded-sm flex justify-center items-center px-3">
-                <input type="date" className="w-full h-full focus:outline-none"/>
-            </div>
-            <div className="col-span-1 h-full border border-[#B3E8B1] rounded-sm flex justify-center items-center px-3">
-                <select className="w-full focus:outline-none">
-                    <option>Pending</option>
-                    <option>Delivered</option>
-                    <option>Canceled</option>
-
-                </select>
-            </div>
-
-      </div>
-
-      <div className="w-full flex flex-row justify-start  items-center  px-3 py-3 gap-2">
-        <div className="font-semibold">Order List</div>
-      </div>
-
-      <div className="w-full flex flex-col justify-center  items-start px-3  gap-2">
-           {
-            orderrecord.map((item,idx)=>(
-                <div key={item._id} className="w-full py-5 flex flex-col justify-start items-center bg-orange-100 rounded-md">
-                  <div className="w-full">
-
-                      <div className="w-full flex flex-row justify-between items-center text-sm py-2 px-4">
-                        <div>OrderID : {item?.orderid}</div>
-                        <div>{item?.status}</div>
-                      </div>
-
-                      <div className="w-full flex flex-row justify-between items-center text-center pt-2 pb-1 px-4">
-                        <div>Name : {item?.address?.fullname}</div>
-                        <div>No : {item?.address?.mobileno}</div>
-                      </div>
-
-                      <div className="w-full flex justify-center items-center text-center">
-                        {item?.address?.address}{item?.address?.landmark}{item?.address?.city}
-                      </div>
-
-                  </div>
-                 
-
-                 {
-                  item?.status !== "delivered" && 
-                  <div className="flex justify-center items-center mt-5"> 
-                    <div className="px-20 py-2 bg-green-700 text-white rounded-sm" onClick={()=>deliveryStatus(item._id)}>Delivery</div>
-                  </div>
-                  
-                 }
-
-                  
-                </div>
-            ))
-           }
-      </div> 
+      <Link to="/profilepage">
+        <div className="w-14 h-14 rounded-full bg-white overflow-hidden border-2 border-white shadow-lg">
+          <img
+            src={imageObj.user}
+            alt=""
+            className="w-full h-full object-cover"
+          />
+        </div>
+      </Link>
 
     </div>
-  );
+
+    {/* User Card */}
+
+    <div className="mt-4 bg-white/20 backdrop-blur-md rounded-3xl p-4 flex justify-between items-center">
+
+      <div>
+        <h3 className="text-white font-semibold">
+          {agentresponsedata?.userdata?.fullname}
+        </h3>
+
+        <p className="text-green-100 text-sm">
+          Delivery Executive
+        </p>
+      </div>
+
+      {/* <button
+        onClick={() => {
+          duty ? dutyOff() : dutyOn();
+          setDuty(!duty);
+        }}
+        className={`px-5 py-2 rounded-full font-semibold text-sm ${
+          duty
+            ? "bg-green-400 text-white"
+            : "bg-white text-gray-700"
+        }`}
+      >
+        {duty ? "On Duty" : "Off Duty"}
+      </button> */}
+
+      <div className="text-sm  text-red-600 bg-white px-4 py-1 rounded-full" onClick={logoutFunction}>
+        Log out
+      </div>
+
+    </div>
+
+  </div>
+
+  {/* Statistics */}
+
+  <div className="grid grid-cols-3 gap-2 px-4 -mt-14">
+
+    <div className="bg-white rounded-2xl shadow-sm p-4 text-center">
+      <h2 className="text-2xl font-bold text-red-500">
+        {agentresponsedata?.canceled || 0}
+      </h2>
+
+      <p className="text-xs text-gray-500">
+        Cancelled
+      </p>
+    </div>
+
+    <div className="bg-white rounded-2xl shadow-sm p-4 text-center">
+      <h2 className="text-2xl font-bold text-orange-500">
+        {agentresponsedata?.pending || 0}
+      </h2>
+
+      <p className="text-xs text-gray-500">
+        Pending
+      </p>
+    </div>
+
+    <div className="bg-white rounded-2xl shadow-sm p-4 text-center">
+      <h2 className="text-2xl font-bold text-green-500">
+        {agentresponsedata?.delivered || 0}
+      </h2>
+
+      <p className="text-xs text-gray-500">
+        Delivered
+      </p>
+    </div>
+
+  </div>
+
+  {/* Total Orders */}
+
+  <div className="px-4 mt-4">
+
+    <div className="bg-white rounded-3xl shadow-sm p-4 flex justify-between items-center">
+
+      <div>
+        <p className="text-sm text-gray-500">
+          Total Orders
+        </p>
+
+        <h3 className="text-3xl font-bold">
+          {agentresponsedata?.totalorder || 0}
+        </h3>
+      </div>
+
+      <div className="w-16 h-16 rounded-full bg-green-100 flex justify-center items-center">
+        📦
+      </div>
+
+    </div>
+
+  </div>
+
+  {/* Filters */}
+
+  <div className="px-4 mt-2">
+
+    <div className="bg-white rounded-3xl shadow-sm p-4">
+
+      <h3 className="font-semibold mb-3">
+        Filter Orders
+      </h3>
+
+      <div className="grid grid-cols-2 gap-3">
+
+        <DatePicker
+          label="Date"
+          value={value}
+          onChange={setValue}
+          slotProps={{
+            textField: {
+              fullWidth: true,
+              size: "small",
+            },
+          }}
+        />
+
+        <TextField
+          select
+          label="Status"
+          value={status}
+          onChange={(e) =>
+            setStatus(e.target.value)
+          }
+          fullWidth
+          size="small"
+        >
+          <MenuItem value="">
+            All
+          </MenuItem>
+
+          <MenuItem value="pending">
+            Pending
+          </MenuItem>
+
+          <MenuItem value="delivered">
+            Delivered
+          </MenuItem>
+
+          <MenuItem value="canceled">
+            Cancelled
+          </MenuItem>
+
+        </TextField>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  {/* Orders */}
+
+  <div className="px-4 mt-2 flex flex-col gap-2">
+
+    {orderrecord?.length === 0 ? (
+
+      <div className="bg-white rounded-3xl shadow-lg p-4 text-center">
+        <h3 className="font-semibold">
+          No Orders Found
+        </h3>
+      </div>
+
+    ) : (
+
+      orderrecord.map((item) => (
+
+        <div
+          key={item._id}
+          className="bg-white rounded-3xl shadow-sm overflow-hidden"
+        >
+
+          <div className="bg-gradient-to-r from-green-50 to-green-100 p-4">
+
+            <div className="flex justify-between">
+
+              <div>
+
+                <h3 className="font-bold">
+                  {item.orderid}
+                </h3>
+
+                <p className="text-xs text-gray-500">
+                  {formatDate(item.createdAt)}
+                </p>
+
+              </div>
+
+              <span
+                className={`px-3 py-1 rounded-full flex justify-center items-center text-xs font-semibold ${
+                  item.status === "delivered"
+                    ? "bg-green-100 text-green-700"
+                    : item.status === "cancelled"
+                    ? " text-red-700"
+                    : " text-yellow-700"
+                }`}
+              >
+                {item.status}
+              </span>
+
+            </div>
+
+          </div>
+
+          <div className="p-4">
+
+            <h4 className="font-semibold">
+              {item?.address?.fullname}
+            </h4>
+
+            <p className="text-sm text-gray-500 mt-1">
+              {item?.address?.address}
+            </p>
+
+            <p className="text-xs text-gray-400">
+              {item?.address?.city}
+            </p>
+
+            <div className="flex justify-between items-center mt-4">
+
+              <div>
+                <p className="text-xs text-gray-400">
+                  Total Items
+                </p>
+
+                <p className="font-bold">
+                  {item.products.length}
+                </p>
+              </div>
+
+              {item.status === "pending" ? (
+
+                <div className="flex gap-2">
+
+                  <a
+                    href={`tel:+91${item?.address?.mobileno}`}
+                    className="w-11 h-11 rounded-full bg-green-100 flex justify-center items-center"
+                  >
+                    <CallIcon
+                      size={18}
+                      color="#16a34a"
+                    />
+                  </a>
+
+                  <button
+                    onClick={() =>
+                      deliveryStatus(
+                        item._id,
+                        item.orderid
+                      )
+                    }
+                    className="px-5 rounded-full bg-green-600 text-white"
+                  >
+                    Delivery
+                  </button>
+
+                </div>
+
+              ) : item.status === "delivered" ? (
+
+                <div className=" text-green-700 px-4 py-2 rounded-full">
+                 
+                </div>
+
+              ) : (
+
+                <div className=" text-red-700 px-4 py-2 rounded-full">
+                  
+                </div>
+
+              )}
+
+            </div>
+
+          </div>
+
+        </div>
+
+      ))
+
+    )}
+
+  </div>
+
+  {/* Floating Logout */}
+
+  <button
+    className="fixed bottom-6 right-6 w-14 h-14 rounded-full bg-blue-500 text-white shadow-xl text-xl"
+  >
+    
+  </button>
+
+</div>
+);
 }

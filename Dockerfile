@@ -1,30 +1,43 @@
-# --- STAGE 1: Build the React Application (using Node.js 22) ---
+# # --- STAGE 1: Build the React Application (using Node.js 22) ---
+# FROM node:22-alpine AS builder
+
+# WORKDIR /app
+
+# COPY package*.json ./
+# RUN npm install
+
+# COPY . .
+# RUN npm run build
+
+
+# # --- STAGE 2: Serve with Nginx ---
+# FROM nginx:stable-alpine
+
+# # Copy React build
+# COPY --from=builder /app/dist /usr/share/nginx/html
+
+# # Copy nginx config
+# COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# EXPOSE 80
+
+# CMD ["nginx", "-g", "daemon off;"]
+
+
+
+
+# Stage 1: Build
 FROM node:22-alpine AS builder
-
-# Set the working directory inside the container
 WORKDIR /app
-
-# Copy package.json and package-lock.json
 COPY package*.json ./
-
-# Install dependencies
-RUN npm install
-
-# Copy the rest of the application source code
+RUN npm ci
 COPY . .
-
-# Build the React-Vite app for production. This generates the 'dist' folder.
 RUN npm run build
 
-# --- STAGE 2: Serve the Static Files with Nginx ---
-# Use a lightweight Nginx image to serve the static files
-FROM nginx:stable-alpine
-
-# Copy the built files from the 'builder' stage to Nginx's default web directory
+# Stage 2: Serve
+FROM nginx:alpine
+RUN rm -rf /usr/share/nginx/html/*
 COPY --from=builder /app/dist /usr/share/nginx/html
-
-# Expose the default HTTP port
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
-
-# Command to start the Nginx server
 CMD ["nginx", "-g", "daemon off;"]

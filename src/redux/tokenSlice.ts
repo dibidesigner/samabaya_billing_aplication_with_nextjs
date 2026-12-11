@@ -16,6 +16,7 @@ type logeddataType = {
   profileImage: string
   updatedAt: string
   userRole: string
+  address?: string
   __v: number
   _id: string
 }
@@ -33,7 +34,8 @@ type tokenType = {
   success: boolean
   token: tokendataType
   logeduser: logeddataType,
-  userRole:string
+  userRole: string;
+  duty: boolean
 }
 
 

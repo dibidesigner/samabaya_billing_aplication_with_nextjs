@@ -10,17 +10,20 @@ import { store } from './redux/store';  // Make sure store.ts is correctly expor
 import './index.css';
 import "./App.css"
 import ErrorBoundary from "./pages/ErrorBoundary";
+import { SocketProvider } from './socket/SocketProvider';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
 
-    <Provider store={store}>
-      <BrowserRouter>
-        <LocalizationProvider dateAdapter={AdapterDayjs}>
+  <Provider store={store}>
+    <BrowserRouter>
+      <LocalizationProvider dateAdapter={AdapterDayjs}>
+
         <ErrorBoundary>
           <App />
         </ErrorBoundary>
-        </LocalizationProvider>
-      </BrowserRouter>
-    </Provider>
+
+      </LocalizationProvider>
+    </BrowserRouter>
+  </Provider>
 
 );

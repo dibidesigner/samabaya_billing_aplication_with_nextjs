@@ -4,10 +4,10 @@ import axiosInstance from "../../apiinstance/apiUrl";
 
 export const orderhistory = createAsyncThunk(
   "orderlist/fetchorderlist",
-  async ({filterstatus,searchId,timefilter,rowsPerPage,page}:{ filterstatus?: string; searchId?: string,timefilter?:string | any,rowsPerPage:number,page:number }) => {
-    const payload = {filterstatus,searchId,timefilter,limit:rowsPerPage,page}
+  async ({ filterstatus, searchId, timefilter, rowsPerPage, page }: { filterstatus?: string; searchId?: string; timefilter?: string | any; rowsPerPage?: number; page?: number } = {}) => {
+    const payload = { filterstatus, searchId, timefilter, limit: rowsPerPage, page };
   
-    const res = await axiosInstance.post("/order/allorderlist",payload);
+    const res = await axiosInstance.post("/order/allorderlist", payload);
     return res?.data?.orderlist;
   }
 );

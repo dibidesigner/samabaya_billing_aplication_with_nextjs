@@ -1,196 +1,169 @@
-import { useEffect, useState } from "react";
-import { useAppDispatch, useAppSelector } from "../redux/store";
+import React, { useEffect, useState } from "react";
+import { useAppDispatch } from "../redux/store";
 import { callbilling } from "../redux/billing/addproductgetproduct";
 import { useNavigate } from "react-router-dom";
-import {toggleSearch} from "../redux/toggleSearch"
+import { toggleSearch } from "../redux/toggleSearch";
 import { toast } from "react-toastify";
-import ReactIcons from "../ReactIcons";
+import { FiSearch, FiPlus, FiX } from "react-icons/fi";
 import axiosInstance from "../apiinstance/apiUrl";
 
+interface Product {
+  _id: string;
+  productName: string;
+  stock: number;
+}
 
+const TypeSearch: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
 
+  const [searchedProduct, setSearchProduct] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
 
-const TypeSearch =()=>{
+  const handleProductSelect = (product: Product) => {
+    setQuery(product.productName);
+    setSelectedProductId(product._id);
+    setSelectedProduct(product);
+    setOpenDropdown(false);
+  };
 
-    interface Product {
-        _id: string;
-        productName: string;
-        stock: number;
-        }
+  const handleSearch = () => {
+    if (selectedProductId) {
+      navigate(`/pages/ProductDetails/${selectedProductId}`);
+    } else if (query.trim()) {
+      navigate(`/pages/Search?query=${encodeURIComponent(query)}`);
+    }
+    setOpenDropdown(false);
+  };
 
-    const dispatch = useAppDispatch();
-    const navigate = useNavigate();
-    const {barcodeSearch} = useAppSelector((state)=>state.SearchSwitch)
+  const handleAddToBilling = () => {
+    if (selectedProductId) {
+      dispatch(callbilling(selectedProductId));
+      setQuery("");
+      setSelectedProductId(null);
+      setSelectedProduct(null);
+      setSearchProduct([]);
+      setOpenDropdown(false);
+    } else {
+      toast.error("Please select a product from the dropdown or perform a search.");
+    }
+  };
 
-    const [searchedProduct, setSearchProduct] = useState<Product[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [openDropdown, setOpenDropdown] = useState(false);
-    const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-    const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
-    const [query, setQuery] = useState("");
-    const [debouncedQuery, setDebouncedQuery] = useState("");
-    
+  useEffect(() => {
+    const handler = setTimeout(() => setDebouncedQuery(query), 400);
+    return () => clearTimeout(handler);
+  }, [query]);
 
+  useEffect(() => {
+    if (!debouncedQuery.trim()) {
+      setOpenDropdown(false);
+      return;
+    }
 
-    const handleProductSelect = (product: Product) => {
-            setQuery(product.productName); 
-            setSelectedProductId(product._id); 
-            setSelectedProduct(product); 
-            setOpenDropdown(false); 
-        };
+    const fetchData = async () => {
+      setLoading(true);
+      try {
+        const response = await axiosInstance.get<Product[]>(
+          `/productsearch?q=${debouncedQuery}`
+        );
+        setSearchProduct(response.data);
+        setOpenDropdown(true);
+      } catch (error) {
+        setSearchProduct([]);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    
-    
+    fetchData();
+  }, [debouncedQuery]);
 
-    const handleSearch = () => {
-        if (selectedProductId) {
-          navigate(`/pages/ProductDetails/${selectedProductId}`);
-        } 
-     
-        else if (query.trim()) {
-          navigate(`/pages/Search?query=${encodeURIComponent(query)}`);
-        }
-        setOpenDropdown(false); 
-      };
-    
-
-    const handleAddToBilling = () => {
-        if (selectedProductId) {
-          dispatch(callbilling(selectedProductId));
-          setQuery("");
-          setSelectedProductId(null);
-          setSelectedProduct(null);
-          setSearchProduct([]);
-          setOpenDropdown(false);
-        } else {
-          toast.error("Please select a product from the dropdown or perform a search.");
-        }
-      };
-
-
-      useEffect(() => {
-          const handler = setTimeout(() => setDebouncedQuery(query), 500);
-          return () => clearTimeout(handler);
-        }, [query]);
-
-      
-      useEffect(() => {
-          if (!debouncedQuery.trim()) {
-            setOpenDropdown(false);
-            return;
-          }
-
-          const fetchData = async () => {
-            setLoading(true);
-            
-            try {
-              const response = await axiosInstance.get<Product[]>(
-                `/productsearch?q=${debouncedQuery}`
-              );
-              setSearchProduct(response.data);
-              setOpenDropdown(true);
-            } catch (error) {
-              setSearchProduct([]); 
-            } finally {
-              setLoading(false);
-            }
-          };
-
-          fetchData();
-        }, [debouncedQuery]);
-        
-
-
-
-    return(
-        <>
-
-        
-     
-
-        <div className={`w-100 h-12 bg-white pl-4 ml-8 rounded-md border focus:ring-1 focus:ring-green-500 focus:outline-none relative ${selectedProductId ? 'border-green-500' : 'border-gray-300'}`}>
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setSelectedProductId(null); 
-                setSelectedProduct(null);
-              }}
-              
-              onFocus={() => query && searchedProduct.length > 0 && setOpenDropdown(true)}
-              onKeyDown={(e) => {
-              
-                if (e.key === "Enter") handleSearch();
-              }}
-              placeholder="Search Product "
-              className="w-[calc(100%-35px)] focus:outline-none  text-sm h-full placeholder:text-xs"
-            />
-
-            <div className="absolute -translate-y-1/2 top-1/2 right-0 flex items-center h-full">
-              <button
-                onClick={handleAddToBilling}
-        
-                disabled={!selectedProductId}
-                className={`w-12 h-full flex items-center justify-center transition-colors duration-200 ${
-                  selectedProductId 
-                    ? "text-white bg-green-500 hover:bg-green-600 rounded-r-md cursor-pointer" 
-                    : "text-gray-400 bg-gray-100 cursor-not-allowed rounded-r-md"
-                }`}
-                title={selectedProductId ? `Add ${selectedProduct?.productName} to billing` : "Select a product to add"}
-              >
-                <ReactIcons.Add size={14} />
-              </button>
-              
-            </div>
-
-            <div className="absolute -right-5 -top-6 cursor-pointer" onClick={()=>dispatch(toggleSearch())}>
-               <ReactIcons.close size={24} color="red"/>
-            </div>
-            
+  return (
+    <div className="relative w-[440px] bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 space-y-3 animate-in fade-in zoom-in-95 duration-150">
+      <div className="flex justify-between items-center pb-2 border-b border-slate-100">
+        <div className="flex items-center gap-2 text-slate-800 font-bold text-sm">
+          <FiSearch className="text-emerald-600" size={16} />
+          <span>Search Product Catalogue</span>
+        </div>
+        <button
+          onClick={() => dispatch(toggleSearch())}
+          className="w-7 h-7 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors cursor-pointer"
+          title="Close Search"
+        >
+          <FiX size={15} />
+        </button>
       </div>
 
+      <div className="relative flex items-center">
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setSelectedProductId(null);
+            setSelectedProduct(null);
+          }}
+          onFocus={() => query && searchedProduct.length > 0 && setOpenDropdown(true)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") handleSearch();
+          }}
+          placeholder="Type product name to search..."
+          className="w-full h-11 bg-slate-50 border border-slate-200 rounded-xl pl-4 pr-14 text-xs text-slate-800 placeholder:text-slate-400 outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all"
+        />
 
-
-
-      
-  
-      {openDropdown && (
-        <div 
-          className="absolute w-100 mt-80 max-h-64 overflow-y-auto z-50 bg-white ml-8 text-sm shadow-lg rounded-md border border-gray-200"
+        <button
+          onClick={handleAddToBilling}
+          disabled={!selectedProductId}
+          className={`absolute right-1 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all cursor-pointer ${selectedProductId
+              ? "bg-emerald-600 hover:bg-emerald-500 text-white shadow-md active:scale-95"
+              : "bg-slate-200 text-slate-400 cursor-not-allowed"
+            }`}
+          title={selectedProductId ? `Add ${selectedProduct?.productName} to bill` : "Select a product first"}
         >
+          <FiPlus size={14} />
+          <span>Add</span>
+        </button>
+      </div>
+
+      {openDropdown && (
+        <div className="w-full max-h-56 overflow-y-auto bg-white rounded-xl border border-slate-200 shadow-xl divide-y divide-slate-100 text-xs">
           {loading ? (
-            <div className="py-3 text-center text-gray-500">Searching...</div>
+            <div className="py-4 text-center text-slate-400 font-medium">Searching inventory...</div>
           ) : searchedProduct.length > 0 ? (
             searchedProduct.map((item, index) => (
               <div
                 key={item._id || index}
-                className={`w-full border-b border-gray-100 px-4 py-2 hover:bg-gray-50 cursor-pointer flex justify-between items-center ${item.stock <= 0 ? "pointer-events-none opacity-40" : "pointer-events-auto opacity-100"}`}
+                className={`w-full px-3.5 py-2.5 hover:bg-emerald-50/70 transition-colors flex justify-between items-center cursor-pointer ${item.stock <= 0 ? "opacity-50 pointer-events-none" : ""
+                  }`}
                 onClick={() => handleProductSelect(item)}
               >
-                <span className="truncate pr-2">{item.productName}</span>
+                <span className="font-semibold text-slate-800 truncate pr-2">{item.productName}</span>
                 <span
-                  className={`text-xs flex-shrink-0 ${
-                    item.stock <= 0 ? "text-red-500 font-medium" : "text-gray-500"
-                  }`}
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${item.stock <= 0
+                      ? "bg-rose-100 text-rose-700"
+                      : "bg-slate-100 text-slate-600"
+                    }`}
                 >
                   {item.stock <= 0 ? "Out of Stock" : `Stock: ${item.stock}`}
                 </span>
               </div>
             ))
           ) : (
-            <div className="py-3 text-center text-gray-500">
-              No results found
-            </div>
+            <div className="py-4 text-center text-slate-400 font-medium">No matching products found</div>
           )}
         </div>
       )}
-        
-        </>
-    )
-}
+    </div>
+  );
+};
 
 export default TypeSearch;
+
 
 
 

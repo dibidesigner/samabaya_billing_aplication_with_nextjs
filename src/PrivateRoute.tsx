@@ -7,10 +7,10 @@ import SecurityCheckingLoader from "./Loader/SecurityCheckingLoader";
 export default function PrivateRoute() {
 
   const dispatch = useAppDispatch();
-  useEffect(()=>{
-      dispatch(tokenSliceapicall())
-  },[dispatch])
-   
+  useEffect(() => {
+    dispatch(tokenSliceapicall())
+  }, [dispatch])
+
 
   const { token, tokenloading } = useAppSelector(
     (state) => state.tokenSlice

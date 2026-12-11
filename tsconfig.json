@@ -2,24 +2,22 @@
 {
   "compilerOptions": {
     // ... potentially other compiler options for node environment (like "module": "CommonJS")
-    
     // ------------------------------------------------------------------
     // !! THESE TWO LINES ARE THE FIX FOR TS6306 and TS6310 !!
     // ------------------------------------------------------------------
-    "composite": true, 
-    "noEmit": false, 
+    "composite": true,
+    "noEmit": false,
     // ------------------------------------------------------------------
-    
     "skipLibCheck": true,
     "module": "ESNext",
     "moduleResolution": "bundler",
     "target": "ES2020",
-    "types": ["node"],
-    "compilerOptions": {
-        "types": ["vite/client"]
-      }
+    "types": [
+      "node",
+      "vite/client"
+    ]
   },
-  
-  "include": ["vite.config.ts"] // Example: where your vite config or other node-side files are
+  "include": [
+    "vite.config.ts"
+  ] // Example: where your vite config or other node-side files are
 }
-

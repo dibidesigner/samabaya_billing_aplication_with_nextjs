@@ -5,16 +5,16 @@ import Apilist from "../../apiinstance/Apilist";
 // Async thunk to fetch staff list
 export const orderrecordFetch = createAsyncThunk(
   "orderrecord/fetch",
-  async ({timefilter,status}:{timefilter:string,status:string}) => {
-    const payload = {timefilter,status}
-    const res = await axiosInstance.post(Apilist.orderecord,payload);
+  async ({ timefilter, status }: { timefilter?: string; status?: string } = {}) => {
+    const payload = { timefilter, status };
+    const res = await axiosInstance.post(Apilist.orderecord, payload);
     return res?.data?.orderlist;
   }
 );
 
 
 interface StaffState {
-  orderrecord: any[]; 
+  orderrecord: any[];
   orderrecordloading: boolean;
   error: string | null;
 }

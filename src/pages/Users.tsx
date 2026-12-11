@@ -1,7 +1,7 @@
 import { fetchUserList } from '../redux/auth/userList';
 import { useEffect, useState } from 'react';
 import Dropdown from './components/Dropdown';
-import { useAppDispatch} from '../redux/store';
+import { useAppDispatch } from '../redux/store';
 import { CiSearch } from "react-icons/ci";
 import { useNavigate } from 'react-router-dom';
 import UsersTable from './MUI/UsersTable';
@@ -11,33 +11,33 @@ const Users = () => {
   const navigate = useNavigate()
 
   const [searchTerm, setSearchTerm] = useState('');
-  
-  useEffect(()=>{
-     dispatch(fetchUserList({designation:"All",searchName:""}));
-  },[])
+
+  useEffect(() => {
+    dispatch(fetchUserList({ designation: "All", searchName: "" }));
+  }, [])
 
 
-  const searchUserFunction=()=>{
-    dispatch(fetchUserList({designation:"All",searchName:searchTerm}));
+  const searchUserFunction = () => {
+    dispatch(fetchUserList({ designation: "All", searchName: searchTerm }));
   }
 
 
-  const AddUsers=()=>{
-     navigate(`/dashboard/adduser`)
+  const AddUsers = () => {
+    navigate(`/dashboard/adduser`)
   }
 
 
 
   return (
     <>
-     <div className="w-full flex items-center justify-between flex-column flex-wrap md:flex-row space-y-4 md:space-y-0 py-4 pl-8 bg-gradient-to-r from-[#064232] to-[#0a6f52]">
-        
+      <div className="w-full flex items-center justify-between flex-column flex-wrap md:flex-row space-y-4 md:space-y-0 py-4 pl-8 bg-gradient-to-r from-[#064232] to-[#0a6f52]">
+
         <div className="relative">
           <div className="absolute inset-y-0 right-5 flex items-center">
             <div className='cursor-point' onClick={searchUserFunction}>
-               <CiSearch />
+              <CiSearch />
             </div>
-            
+
           </div>
           <input
             type="text"
@@ -46,15 +46,15 @@ const Users = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-          
-          
+
+
         </div>
-        
+
         <div className='flex flex-row justify-center items-center gap-4'>
-           <div className='bg-yellow-200 hover:bg-yellow-300 duration-300 transition-colors cursor-pointer text-black py-2 px-8 text-center rounded-sm' onClick={AddUsers}>Add User</div>
-           <Dropdown />
+          <div className='bg-yellow-200 hover:bg-yellow-300 duration-300 transition-colors cursor-pointer text-black py-2 px-8 text-center rounded-sm' onClick={AddUsers}>Add User</div>
+          <Dropdown />
         </div>
-       
+
       </div>
 
       <UsersTable />

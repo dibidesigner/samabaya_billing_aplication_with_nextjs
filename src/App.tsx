@@ -27,6 +27,7 @@ import Setting from './pages/Setting';
 import AddUsersAndStaff from './pages/Forms/AddUsersAndStaff';
 import OfflineOrderItemDetails from './pages/offlineorderItemDetails';
 import EditProfile from './deliveryAgent/EditProfile';
+import ServerHealth from './pages/serverhealth/ServerHealth';
 
 
 
@@ -35,20 +36,20 @@ import EditProfile from './deliveryAgent/EditProfile';
 export default function App() {
   return (
     <>
-    <ToastContainer />
-    <Routes> 
-      <Route path="/" element={<Login />} />
-      <Route path="/deliveryscreen" element={<DeliveryAgent />} />
-      <Route path="/profilepage" element={<Profilepage />} />
-      <Route path="/editprofile" element={<EditProfile />} />
+      <ToastContainer />
+      <Routes>
+        <Route path="/" element={<Login />} />
+        <Route path="/deliveryscreen" element={<DeliveryAgent />} />
+        <Route path="/profilepage" element={<Profilepage />} />
+        <Route path="/editprofile" element={<EditProfile />} />
 
-      {/* Protected Routes */}
-      <Route element={<PrivateRoute />}>
+        {/* Protected Routes */}
+        <Route element={<PrivateRoute />}>
 
-        <Route path="billingmodule" element={<BillingBase />} />
-        
-        
-        <Route path="/dashboard" element={<SidebarLayout />}>
+          <Route path="billingmodule" element={<BillingBase />} />
+
+
+          <Route path="/dashboard" element={<SidebarLayout />}>
             <Route index element={<Dashboard />} />
             <Route path="products" element={<Products />} />
             <Route path="editproduct/:id" element={<Editproduct />} />
@@ -59,16 +60,17 @@ export default function App() {
             <Route path="user" element={<Users />} />
             <Route path="addproduct" element={<AddProduct />} />
             <Route path="addorders" element={<AddOrders />} />
-            <Route path="reports" element={<Analytics/>} />
-            <Route path="setting" element={<Setting/>} />
-            <Route path="adduser" element={<AddUsersAndStaff/>} />
+            <Route path="reports" element={<Analytics />} />
+            <Route path="setting" element={<Setting />} />
+            <Route path="adduser" element={<AddUsersAndStaff />} />
             <Route path="staffmanagement" element={<StaffManagement />} />
             <Route path="itemdetails/:itemid" element={<ItemDetails />} />
             <Route path="OfflineOrderItemDetails/:itemid" element={<OfflineOrderItemDetails />} />
+            <Route path="serverhealth" element={<ServerHealth />} />
 
+          </Route>
         </Route>
-      </Route>
-    </Routes></>
-    
+      </Routes></>
+
   );
 }

@@ -3,7 +3,7 @@ import { IoMdCall } from "react-icons/io";
 
 const Icons = {
     "arrow":IoIosArrowDown,
-    "call" :IoMdCall
+    "call" :IoMdCall,
 }
 
 export default Icons

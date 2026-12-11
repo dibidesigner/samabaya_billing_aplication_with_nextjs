@@ -1,7 +1,7 @@
 
 import axios from 'axios';
 
-const baseURL = import.meta.env.VITE_API_URL
+const baseURL = "https://samabayasmartbazar.com/api"
 
 
 const axiosInstance = axios.create({
@@ -9,7 +9,7 @@ const axiosInstance = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  withCredentials:true
+  withCredentials: true
 });
 
 

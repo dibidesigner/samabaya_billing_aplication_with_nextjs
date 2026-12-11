@@ -7,50 +7,53 @@ import TableContainer from "@mui/material/TableContainer";
 import TableHead from "@mui/material/TableHead";
 import TablePagination from "@mui/material/TablePagination";
 import TableRow from "@mui/material/TableRow";
-import { useAppSelector } from "../../redux/store";
+import { useAppDispatch, useAppSelector } from "../../redux/store";
 import { useNavigate } from "react-router-dom";
 import axiosInstance from "../../apiinstance/apiUrl";
 import Apilist from "../../apiinstance/Apilist";
-
+import { toast } from "react-toastify";
+import { orderhistory } from "../../redux/product/orderhistory";
+import {
+  FiClock,
+  FiCheckCircle,
+  FiXCircle,
+  FiUserCheck,
+  FiMapPin,
+  FiExternalLink,
+} from "react-icons/fi";
 
 interface Column {
   id: "#" | "Order ID" | "Customer" | "Ordered On" | "Delivery Address" | "Price" | "Delivery Status" | "Delivery Staff";
   label: string;
   minWidth?: number;
-  align?: string;
-  format?: (value: number) => string;
+  align?: "left" | "right" | "center";
 }
 
 const columns: readonly Column[] = [
-  { id: "#", label: "#", minWidth: 50 },
-  { id: "Order ID", label: "Order ID", minWidth: 100 },
-  { id: "Customer", label: "Customer", minWidth: 170, align: "left" },
-  { id: "Ordered On", label: "Ordered On", minWidth: 170, align: "left" },
-  { id: "Delivery Address", label: "Delivery Address", minWidth: 170, align: "left" },
-  { id: "Price", label: "Price", minWidth: 70, align: "right" },
-  { id: "Delivery Status", label: "Delivery Status", minWidth: 60, align: "left" },
-  { id: "Delivery Staff", label: "Delivery Staff", minWidth: 170, align: "left" },
-
+  { id: "#", label: "#", minWidth: 40, align: "center" },
+  { id: "Order ID", label: "Order ID", minWidth: 120, align: "left" },
+  { id: "Customer", label: "Customer", minWidth: 160, align: "left" },
+  { id: "Ordered On", label: "Ordered On", minWidth: 160, align: "left" },
+  { id: "Delivery Address", label: "Delivery Address", minWidth: 200, align: "left" },
+  { id: "Price", label: "Price", minWidth: 100, align: "right" },
+  { id: "Delivery Status", label: "Status", minWidth: 120, align: "center" },
+  { id: "Delivery Staff", label: "Delivery Staff", minWidth: 160, align: "left" },
 ];
 
 export default function OrderTable() {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
 
-  const navigate = useNavigate()
+  const { orderList = [], orderloading = false } = useAppSelector(
+    (state) => state.orderlistReducer
+  ) || {};
 
-  const { orderList = [], orderloading } = useAppSelector(
-        (state) => state.orderlistReducer
-        );
-   
-  const {stafflist = []} = useAppSelector((state)=>state.stafflistSlice)      
-
-  console.log(stafflist)
-
-
+  const { stafflist = [] } = useAppSelector((state) => state.stafflistSlice) || {};
 
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
 
-  const handleChangePage = (event: unknown, newPage: number) => {
+  const handleChangePage = (_event: unknown, newPage: number) => {
     setPage(newPage);
   };
 
@@ -66,183 +69,253 @@ export default function OrderTable() {
     page * rowsPerPage + rowsPerPage
   );
 
+  const asingdelivery = async (e: React.ChangeEvent<HTMLSelectElement>, itemid: string) => {
+    try {
+      const deliveryagent = e.target.value;
+      if (!deliveryagent) return;
+      const payload = { deliveryagent, itemid };
+      await axiosInstance.post(Apilist.asigndelivery, payload);
+      toast.success(`Assigned delivery agent to ${deliveryagent}`);
+      dispatch(orderhistory({}));
+    } catch (error) {
+      toast.error("Failed to assign delivery staff");
+    }
+  };
 
-   const asingdelivery=async(e:any,itemid:string)=>{
-    
-      try {
-        const deliveryagent = e.target.value;
-        const payload={
-           deliveryagent,itemid
-        }
-        await axiosInstance.post(Apilist.asigndelivery,payload)
-      } catch (error) {
-        
-      }
+  const itemDetails = (itemid: string) => {
+    navigate(`/dashboard/itemdetails/${itemid}`);
+  };
 
+  function formatDateTime(isoString?: string) {
+    if (!isoString) return "-";
+    const date = new Date(isoString);
+    if (isNaN(date.getTime())) return isoString;
+
+    return date.toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
   }
-
-
-
-
-  const itemDetails=(itemid:any)=>{
-     navigate(`/dashboard/itemdetails/${itemid}`)
-  }
-
- 
-  function formatDateTime(isoString:any) {
-        const date = new Date(isoString);
-        
-        const options:Intl.DateTimeFormatOptions = {
-            year: "numeric",
-            month: "short",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-        };
-
-        return date.toLocaleString("en-US", options);
-        }
-
-
 
   return (
-    <Paper sx={{ width: "100%", overflow: "hidden" }}>
-      <TableContainer sx={{ maxHeight: 440 }}>
-        <Table stickyHeader>
-
+    <Paper
+      elevation={0}
+      sx={{
+        width: "100%",
+        overflow: "hidden",
+        borderRadius: "16px",
+        border: "1px solid #e2e8f0",
+      }}
+    >
+      <TableContainer sx={{ maxHeight: 600 }}>
+        <Table stickyHeader aria-label="Orders table">
           <TableHead>
             <TableRow>
               {columns.map((column) => (
                 <TableCell
                   key={column.id}
                   align={column.align}
-                  style={{ minWidth: column.minWidth }}
+                  style={{
+                    minWidth: column.minWidth,
+                    backgroundColor: "#f8fafc",
+                    color: "#475569",
+                    fontWeight: 700,
+                    fontSize: "0.75rem",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.05em",
+                    borderBottom: "1px solid #e2e8f0",
+                  }}
                 >
                   {column.label}
                 </TableCell>
               ))}
             </TableRow>
           </TableHead>
-        
 
           <TableBody>
+            {/* Loading State */}
+            {orderloading && (
+              <TableRow>
+                <TableCell colSpan={columns.length} align="center" sx={{ py: 6 }}>
+                  <div className="flex flex-col items-center justify-center gap-2 text-slate-400 text-sm font-medium">
+                    <div className="w-6 h-6 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+                    <span>Loading orders data...</span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            )}
 
-                {/* Loading State */}
-                {orderloading && (
-                    <TableRow>
-                    <TableCell colSpan={columns.length} align="center">
-                        Order List Loading...
+            {/* Empty State */}
+            {!orderloading && paginatedRows.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={columns.length} align="center" sx={{ py: 8 }}>
+                  <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
+                    <span className="text-base font-semibold text-slate-600">No Orders Available</span>
+                    <span className="text-xs text-slate-400">Try adjusting your date or status filters</span>
+                  </div>
+                </TableCell>
+              </TableRow>
+            )}
+
+            {/* Data Rows */}
+            {!orderloading &&
+              paginatedRows.map((row: any, index: number) => {
+                const rowKey = row._id || `order-row-${index}`;
+                const itemCount = row?.products?.length || 0;
+                const status = (row?.status || "").toLowerCase();
+
+                return (
+                  <TableRow
+                    hover
+                    key={rowKey}
+                    sx={{
+                      "&:hover": { backgroundColor: "#f8fafc" },
+                      transition: "background-color 0.2s ease",
+                    }}
+                  >
+                    {/* Index */}
+                    <TableCell align="center">
+                      <span className="text-xs font-semibold text-slate-400">
+                        {page * rowsPerPage + index + 1}
+                      </span>
                     </TableCell>
-                    </TableRow>
-                )}
 
-                { !orderloading && paginatedRows.length == 0  && (
-                    <TableRow>
-                    <TableCell colSpan={columns.length} align="center">
-                        No Order Available
+                    {/* Order ID & Items Badge */}
+                    <TableCell align="left">
+                      <div
+                        onClick={() => itemDetails(row._id)}
+                        className="group inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <span className="font-bold text-xs text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg transition-all group-hover:scale-105 flex items-center gap-1">
+                          {row.orderid}
+                          <FiExternalLink size={11} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </span>
+                        <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded-full">
+                          {itemCount} {itemCount === 1 ? "item" : "items"}
+                        </span>
+                      </div>
                     </TableCell>
-                    </TableRow>
-                )}
 
-                {/* Data Rows */}
-                {!orderloading &&
-                    paginatedRows.map((row: any, index: number) => (
-                    <TableRow hover key={row._id | index}>
-                        <TableCell align="left"><span className="text-gray-400">{index + 1}</span></TableCell>
-                        <TableCell className="cursor-pointer transition-all duration-300 relative group" align="left">
-                            <div onClick={()=>itemDetails(row._id)} className="hover:underline hover:text-green-700 duration-300 transition-colors">
-                                {row.orderid}<span className="text-sm text-orange-700 ml-2">
-                                            ({row?.products.length})
-                                            </span>
-                            </div>
-                            
-                                                                                    
-                            {/* <div className="absolute hidden z-90 group-hover:block bg-green-700   gap-3 text-white py-2 px-5 rounded shadow-lg top-10 left-0">
-                                {row?.products.map((p:any, idx:number) => (
-                                    <div key={idx}>
-                                    <span className="font-normal">{idx + 1}</span>{" "}
-                                    <span>{p?.productId?.productName}</span>
-                                    </div>
-                                ))}
-                            </div> */}
+                    {/* Customer Name */}
+                    <TableCell align="left">
+                      <div className="font-semibold text-xs text-slate-800">
+                        {row?.address?.fullname || "Guest Customer"}
+                      </div>
+                    </TableCell>
 
+                    {/* Ordered On */}
+                    <TableCell align="left">
+                      <span className="text-xs text-slate-600 font-medium">
+                        {formatDateTime(row.createdAt || row.created_at || row.date || row.orderDate)}
+                      </span>
+                    </TableCell>
 
-                        </TableCell>
-                        <TableCell align="left">{row.address.fullname}</TableCell>
-                        <TableCell align="left">{formatDateTime(row.createdAt)}</TableCell>
-                        <TableCell align="left">{row.address.address}, {row.address.landmark}, {row.address.pincode}</TableCell>
-                        <TableCell align="right" >
-                            <span className="font-bold text-green-600">{row.totalprice}.00/-</span></TableCell>
-                        <TableCell align="left" >
-                             <span>
-                                <div
-                                    className={`${
-                                    row?.status === "cancelled"
-                                        ? "text-red-600"
-                                        : row?.status === "pending"
-                                        ? "text-yellow-600"
-                                        : "text-green-800"
-                                    } capitalize`}
-                                >
-                                    {row?.status}
-                                </div>
-                                </span>
+                    {/* Delivery Address */}
+                    <TableCell align="left">
+                      <div className="flex items-start gap-1 text-xs text-slate-600 max-w-[220px]">
+                        <FiMapPin className="text-slate-400 mt-0.5 shrink-0" size={12} />
+                        <span className="line-clamp-2">
+                          {[row?.address?.address, row?.address?.landmark, row?.address?.pincode]
+                            .filter(Boolean)
+                            .join(", ") || "No address provided"}
+                        </span>
+                      </div>
+                    </TableCell>
 
-                        </TableCell>
-                        <TableCell align="left" >
-                            {row.status === "pending" ? (
-                                <select
-                                    onChange={(e:any) => asingdelivery(e, row._id)}
-                                    value={row.deliveryby || ""}
-                                    className="px-2 py-1 rounded cursor-pointer"
-                                >
-                                    {row.deliveryby && (
-                                    <option value={row.deliveryby} className="text-green-600">
-                                        {row.deliveryby}
-                                    </option>
-                                    )}
-                                    {!row.deliveryby && (
-                                    <option value="" disabled>
-                                        Select Staff
-                                    </option>
-                                    )}
-                                    {stafflist.length > 0 ? (
-                                    
-                                        
-                                        stafflist.map((agent, index) => (
-                                        <option key={index} value={agent.fullname} disabled={!agent.active}>
-                                            {agent.fullname}
-                                        </option>
-                                        ))
-                                    ) : (
-                                    <option>No Staff Available</option>
-                                    )}
-                                </select>
-                                ) : (
-                                row.deliveryby
-                                )}
+                    {/* Price */}
+                    <TableCell align="right">
+                      <span className="font-extrabold text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                        ₹{(row?.totalprice || 0).toLocaleString("en-IN")}
+                      </span>
+                    </TableCell>
 
-                        </TableCell>
+                    {/* Delivery Status Badge */}
+                    <TableCell align="center">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold capitalize border ${status === "delivered"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : status === "cancelled" || status === "canceled"
+                            ? "bg-red-50 text-red-700 border-red-200"
+                            : "bg-amber-50 text-amber-700 border-amber-200"
+                          }`}
+                      >
+                        {status === "delivered" ? (
+                          <FiCheckCircle size={12} />
+                        ) : status === "cancelled" || status === "canceled" ? (
+                          <FiXCircle size={12} />
+                        ) : (
+                          <FiClock size={12} />
+                        )}
+                        {row.status}
+                      </span>
+                    </TableCell>
 
-                    </TableRow>
-                    ))}
-
-         </TableBody>
-
+                    {/* Delivery Staff Selection / Display */}
+                    <TableCell align="left">
+                      {status === "pending" ? (
+                        <select
+                          onChange={(e) => asingdelivery(e, row._id)}
+                          value={row.deliveryby || ""}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-medium text-slate-700 outline-none focus:border-emerald-500 focus:bg-white cursor-pointer transition-all"
+                        >
+                          {row.deliveryby ? (
+                            <option value={row.deliveryby} className="text-emerald-700 font-semibold">
+                              {row.deliveryby}
+                            </option>
+                          ) : (
+                            <option value="" disabled>
+                              Assign Staff...
+                            </option>
+                          )}
+                          {stafflist && stafflist.length > 0 ? (
+                            stafflist.map((agent: any, idx: number) => (
+                              <option
+                                key={agent._id || idx}
+                                value={agent.fullname}
+                                disabled={!agent.active}
+                              >
+                                {agent.fullname} {!agent.active ? "(Inactive)" : ""}
+                              </option>
+                            ))
+                          ) : (
+                            <option disabled>No staff available</option>
+                          )}
+                        </select>
+                      ) : (
+                        <div className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">
+                          <FiUserCheck className="text-slate-500" size={12} />
+                          <span>{row.deliveryby || "Not Assigned"}</span>
+                        </div>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+          </TableBody>
         </Table>
       </TableContainer>
 
       <TablePagination
-        rowsPerPageOptions={[10, 25,50, 100]}
+        rowsPerPageOptions={[10, 25, 50, 100]}
         component="div"
         count={orderList.length}
         rowsPerPage={rowsPerPage}
         page={page}
         onPageChange={handleChangePage}
         onRowsPerPageChange={handleChangeRowsPerPage}
+        sx={{
+          borderTop: "1px solid #e2e8f0",
+          backgroundColor: "#f8fafc",
+          ".MuiTablePagination-selectLabel, .MuiTablePagination-displayedRows": {
+            fontSize: "0.75rem",
+            color: "#64748b",
+          },
+        }}
       />
-
     </Paper>
   );
 }

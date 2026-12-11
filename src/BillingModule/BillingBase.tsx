@@ -282,7 +282,7 @@ export default function BillingBase() {
 
       {/* Barcode Camera Scanner Modal */}
       {barcodeSearch === "barcode" && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex justify-center items-center">
+        <div className="fixed inset-0 z-50 flex justify-center items-center">
           <div className="bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 relative flex flex-col items-center gap-4 animate-in fade-in zoom-in-95 duration-150">
             <BillingScanner />
             <div className="w-[450px] flex flex-col items-center gap-3">
@@ -301,14 +301,14 @@ export default function BillingBase() {
 
       {/* Product Name Search Modal */}
       {barcodeSearch === "typesearch" && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex justify-center items-center">
+        <div className="fixed inset-0 z-50 flex justify-center items-center">
           <TypeSearch />
         </div>
       )}
 
       {/* Manual Barcode Input Modal */}
       {barcodeSearch === "bartypesearch" && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex justify-center items-center">
+        <div className="fixed inset-0 z-50 flex justify-center items-center">
           <Typebarcodescanner />
         </div>
       )}

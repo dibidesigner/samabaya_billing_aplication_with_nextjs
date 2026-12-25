@@ -18,6 +18,7 @@ import {
 } from "react-icons/fi";
 import { MdOutlineStorefront } from "react-icons/md";
 import StoreOrder from "../pages/StoreOrder";
+import DailyStockAlert from "./DailyStockAlert";
 
 function Dashboard() {
   const dispatch = useAppDispatch();
@@ -48,6 +49,7 @@ function Dashboard() {
   return (
     <div className="w-full min-h-screen space-y-6 ">
       {/* Hero Header Banner */}
+      <DailyStockAlert />
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-800 via-green-700 to-teal-700 p-6 sm:p-8 text-white shadow-xl shadow-emerald-950/10">
         {/* Background Decorative Elements */}
         <div className="absolute -top-12 -right-12 w-64 h-64 rounded-full bg-white/10 blur-3xl pointer-events-none" />

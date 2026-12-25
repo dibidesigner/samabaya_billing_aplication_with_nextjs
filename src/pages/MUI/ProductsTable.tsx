@@ -45,6 +45,22 @@ interface Product {
   price: number;
   description: string;
   availability: boolean;
+  updatedAt?: string;
+}
+
+function formatDateTime(isoString?: string) {
+  if (!isoString) return "-";
+  const date = new Date(isoString);
+  if (isNaN(date.getTime())) return isoString;
+
+  return date.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
 }
 
 export default function ProductsTable() {
@@ -243,11 +259,11 @@ export default function ProductsTable() {
         <Table stickyHeader aria-label="Products table">
           <TableHead>
             <TableRow>
-              {["#", "Image", "Name", "Code", "Qty", "Stock", "P. Price", "S. Price", "Available", "Action"].map(
+              {["#", "Image", "Name", "Code", "Qty", "Stock", "P. Price", "S. Price", "Available", "Updated Date", "Action"].map(
                 (head, idx) => (
                   <TableCell
                     key={head}
-                    align={idx === 9 ? "center" : idx >= 6 && idx <= 7 ? "right" : "left"}
+                    align={idx === 10 ? "center" : idx >= 6 && idx <= 7 ? "right" : "left"}
                     style={{
                       backgroundColor: "#f8fafc",
                       color: "#475569",
@@ -256,6 +272,7 @@ export default function ProductsTable() {
                       textTransform: "uppercase",
                       letterSpacing: "0.05em",
                       borderBottom: "1px solid #e2e8f0",
+                      whiteSpace: "nowrap",
                     }}
                   >
                     {head}
@@ -268,7 +285,7 @@ export default function ProductsTable() {
           <TableBody>
             {productloading ? (
               <TableRow>
-                <TableCell colSpan={10} align="center" sx={{ py: 6 }}>
+                <TableCell colSpan={11} align="center" sx={{ py: 6 }}>
                   <div className="flex flex-col items-center justify-center gap-2 text-slate-400 text-sm font-medium">
                     <div className="w-6 h-6 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin" />
                     <span>Loading products catalog...</span>
@@ -277,7 +294,7 @@ export default function ProductsTable() {
               </TableRow>
             ) : productList.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={10} align="center" sx={{ py: 8 }}>
+                <TableCell colSpan={11} align="center" sx={{ py: 8 }}>
                   <div className="flex flex-col items-center justify-center gap-2 text-slate-400">
                     <FiPackage size={36} className="text-slate-300" />
                     <span className="text-base font-semibold text-slate-600">No Products Found</span>
@@ -393,6 +410,13 @@ export default function ProductsTable() {
                           },
                         }}
                       />
+                    </TableCell>
+
+                    {/* Updated Date */}
+                    <TableCell align="left">
+                      <span className="text-xs font-medium text-slate-500 whitespace-nowrap">
+                        {formatDateTime(item.updatedAt)}
+                      </span>
                     </TableCell>
 
                     {/* Action Buttons */}

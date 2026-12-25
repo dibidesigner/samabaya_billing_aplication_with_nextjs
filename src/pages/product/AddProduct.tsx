@@ -97,6 +97,11 @@ const AddProduct = () => {
       return false;
     }
 
+    if (!productType) {
+      toast.error("Please select a product type before filling pricing and inventory fields.");
+      return false;
+    }
+
     const numericPrice = Number(price);
     if (price === "" || isNaN(numericPrice) || numericPrice <= 0) {
       toast.error("Sale price must be greater than 0.");
@@ -106,11 +111,6 @@ const AddProduct = () => {
     const numericPurchase = Number(purchasePrice);
     if (purchasePrice === "" || isNaN(numericPurchase) || numericPurchase <= 0) {
       toast.error("Purchase price must be greater than 0.");
-      return false;
-    }
-
-    if (!productType) {
-      toast.error("Please select a product type.");
       return false;
     }
 
@@ -338,15 +338,42 @@ const AddProduct = () => {
 
         {/* SECTION 2: Pricing & Inventory */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-5">
-          <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-            <span className="p-2 rounded-lg bg-teal-50 text-teal-600">
-              <FiDollarSign size={16} />
-            </span>
-            <div>
-              <h2 className="text-sm font-bold text-slate-800">Pricing & Inventory</h2>
-              <p className="text-xs text-slate-400">Manage cost, selling prices, types and stock units</p>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div className="flex items-center gap-2">
+              <span className="p-2 rounded-lg bg-teal-50 text-teal-600">
+                <FiDollarSign size={16} />
+              </span>
+              <div>
+                <h2 className="text-sm font-bold text-slate-800">Pricing & Inventory</h2>
+                <p className="text-xs text-slate-400">Manage cost, selling prices, types and stock units</p>
+              </div>
+            </div>
+
+            {/* Product Type */}
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-semibold text-slate-700 whitespace-nowrap flex items-center gap-1">
+                <span>Product Type</span>
+                <span className="text-rose-500">*</span>
+              </label>
+              <select
+                value={productType}
+                onChange={(e) => setProductType(e.target.value)}
+                className="w-full sm:w-52 h-10 px-3 text-xs bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all text-slate-800"
+                required
+              >
+                <option value="">Select Product Type</option>
+                <option value="weight">Packet Product</option>
+                <option value="open">Open Product</option>
+              </select>
             </div>
           </div>
+
+          {!productType && (
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-medium">
+              <FiAlertCircle size={15} className="shrink-0" />
+              <span>Please select a Product Type first to fill pricing and inventory fields.</span>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
             {/* Sale Price */}
@@ -371,7 +398,8 @@ const AddProduct = () => {
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
                   placeholder="0.00"
-                  className="w-full h-10 pl-7 pr-3 text-xs bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all font-mono"
+                  disabled={!productType}
+                  className="w-full h-10 pl-7 pr-3 text-xs bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all font-mono disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
                   required
                 />
               </div>
@@ -392,28 +420,11 @@ const AddProduct = () => {
                   value={purchasePrice}
                   onChange={(e) => setPurchasePrice(e.target.value)}
                   placeholder="0.00"
-                  className="w-full h-10 pl-7 pr-3 text-xs bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all font-mono"
+                  disabled={!productType}
+                  className="w-full h-10 pl-7 pr-3 text-xs bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all font-mono disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
                   required
                 />
               </div>
-            </div>
-
-            {/* Product Type */}
-            <div>
-              <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1">
-                <span>Product Type</span>
-                <span className="text-rose-500">*</span>
-              </label>
-              <select
-                value={productType}
-                onChange={(e) => setProductType(e.target.value)}
-                className="w-full h-10 px-3 text-xs bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all text-slate-800"
-                required
-              >
-                <option value="">Select Product Type</option>
-                <option value="weight">Weight Product</option>
-                <option value="open">Open Product</option>
-              </select>
             </div>
 
             {/* Weight Product Specific Fields */}
@@ -472,7 +483,8 @@ const AddProduct = () => {
                 value={stock}
                 onChange={(e) => setStock(e.target.value)}
                 placeholder="0"
-                className="w-full h-10 px-3 text-xs bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all font-mono"
+                disabled={!productType}
+                className="w-full h-10 px-3 text-xs bg-slate-50/50 border border-slate-200 rounded-xl focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all font-mono disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
                 required
               />
               {productType === "open" && (
@@ -484,14 +496,15 @@ const AddProduct = () => {
             </div>
 
             {/* Availability Toggle */}
-            <div className="flex flex-col justify-center">
-              <label className="block text-xs font-semibold text-slate-700 mb-2">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                 Availability Status
               </label>
               <button
                 type="button"
+                disabled={!productType}
                 onClick={() => setAvailable(!available)}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl border transition-all cursor-pointer ${available
+                className={`w-full h-10 flex items-center gap-3 px-4 rounded-xl border transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${available
                   ? "bg-teal-50/60 border-teal-200 text-teal-700"
                   : "bg-slate-50 border-slate-200 text-slate-500"
                   }`}
